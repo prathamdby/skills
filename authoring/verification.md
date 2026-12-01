@@ -1,41 +1,36 @@
-# Verification cases
+# Verification checks
 
-Run the existing repository guards. New one-shot checks, tokenizers, fixtures,
-and measurement helpers belong in `/tmp`, not in the committed tree.
+Run `bash scripts/skill-guards.test.sh` on every change. Put temporary test fixtures or measurement scripts in `/tmp`, not in the committed tree.
 
-For each touched branch, trace a success and a relevant failure from the request
-through pointers, authorization, actions, and the terminal. Record source paths,
-the observed result, and any unexercised external operation. A parser assertion
-or simulated trace is not evidence that a model followed a pointer in a live run.
-Keep safety instructions when that behavioral evidence is unavailable.
+## Automated checks
 
-## Required cases
+`scripts/skill-guards.test.sh` verifies:
 
-| Branch | Success evidence | Failure or pause evidence |
-|---|---|---|
-| recon read | Existing, repository-verified snapshot is returned; file hashes unchanged | Missing snapshot is reported without refresh; another repo's map is rejected |
-| recon worktree | Shared common directory finds the same snapshot; legacy primary-root key works | Mismatched or unresolvable stored head is disclosed on read, rebuilt only on map |
-| router | Selected leaves run in order after success/no-op | Blocked/waiting is reported, never advances a chain; inspection does not become fixing |
-| review | Every material requirement has evidence and a mapped verdict | No target blocks; review alone causes no edits |
-| Git scopes | Locked scope, fingerprint, and unrelated index/worktree layers preserved | Mixed staged/unstaged target blocks before edits; empty scope never switches |
-| commit policy | Diff proves each message line; requested trailers survive | Conversation-only subject fails; unrequested footer is detected; published HEAD is not amended |
-| PR publication | Base/head, draft intent, explicit issue set, copy, and read-back match | Dirty tree, remote movement, or mismatched issue footer blocks; no inferred ticket |
-| PR feedback | All six surfaces complete with native targets; one hunt | Failed/capped page blocks; push does not restart hunt; pending CI waits for another invocation |
-| handoff | Compact redacted artifact resumes into an unblocked task | Stale artifacts cannot drive work; no task or malformed required sections blocks |
-| box | Direct/delegated mode follows the requested override and available tools | Invalid listed clone is untouched; incomplete search cannot persist |
-| remote skill | Pinned tree includes every blob; all sibling content is read | Missing entry/reference or truncated tree blocks; successful items are not retried |
-| output voice | The draft path for commit, make-pr, and a fix-pr reply loads `authoring/output-voice.md`. The commit, make-pr, and fix-pr thread reports load it too. A commit subject still shows the type prefix, the 50-character cap, and the imperative test. A commit body still states what changed and why. A fix or reject opening matches `replies.md`. | A pointer that only says "see reference" fails the trace. `reply.md` gains no voice rule. A `description` hunk in this diff fails the bound. A personal-skill pointer that resolves under `skills/authoring/` fails the trace. |
+1. `.claude-plugin/marketplace.json` matches the sorted set of `skills/*/*/SKILL.md` directories.
+2. Every `./skills/` link in `README.md` resolves to an existing file.
+3. `skills/engineering/prath-mode/SKILL.md` routes every non-router leaf with valid relative links and no stale `playbooks/` directory.
+4. Every `SKILL.md` has valid frontmatter `name` and `description` bounds.
+5. Every `SKILL.md` is at most 100 lines.
+6. Every relative `.md` link inside `skills/` resolves to a real file and does not reference `authoring/`.
 
-## Pass bar
+## Behavioral checks
 
-Every applicable case needs an observed pass or a named limitation. Static
-checks cover names, bounds, links, manifests, and script immutability. Offline
-fixtures cover exact payloads and file effects. Agent-behavior cases need a
-recorded execution trace before a guardrail is removed. External writes can be
-verified with authorized live read-back or left explicitly unexercised.
+When changing a skill's behavior, verify both the normal path and the safety boundary:
 
-Measure before/after with the same tokenizer and the files actually loaded by
-each named branch. Include help output when a branch invokes help. Compression
-passes only with preserved required outcomes; percentage reductions are
-observations, not quotas. Branch references may increase total disk text while
-reducing loaded context.
+| Skill | Normal path | Safety boundary |
+| --- | --- | --- |
+| `prath-mode` | Routes a goal to the right skill or chain in order. | Stops a chain when a step blocks or waits. Inspection never escalates into edits. |
+| `autoplan` | Writes a grounded, autonomous plan using repository files and saved recon maps when present. | Makes no repository edits. Asks for a target if none is concrete. |
+| `peer-review` | Reads the diff or target and requirements, then ranks material findings with fixes and a clear verdict. | Makes no edits unless requested or approved afterward. |
+| `deslop` | Simplifies targeted diff code while matching local style and running relevant tests. | Preserves behavior and unrelated staged or unstaged edits. Never commits. |
+| `commit` | Commits only the intended scope with an imperative, diff-grounded message. | Never pushes, never amends published commits, and strips unwanted hook-added trailers safely. |
+| `make-pr` | Pushes a clean branch and creates or updates a single PR scaled to the diff. | Never force pushes, never commits, and closes only issues the user explicitly named. |
+| `fix-pr` | Syncs cleanly, gathers open feedback and failing CI via `gh`, verifies in code, fixes, tests, commits, pushes, and replies. | Never force pushes or resets, keeps Semgrep dismissal prefixes on dismissed findings only, and never resolves threads unasked. |
+| `gh` | Runs bundled scripts via `scripts/run` and handles `--help` and JSON output cleanly. | Never leaks auth headers on redirected logs, resolves threads, pushes, or merges. |
+| `recon` | Saves concise cited maps in `~/.recon/` and updates them on refresh. | Read requests never modify files or rebuild. Existing `~/.recon/` maps stay readable. |
+| `box` | Clones and searches repos in `~/.box/` with `path:line` citations. | Never commits or pushes inside clones. Edits `AGENTS.md` only when asked. |
+| `handoff` | Saves compact pointer-based handoffs in `~/.handoffs/` and verifies state before resuming. | Redacts all secrets, credentials, and personal data. Resumes legacy handoff paths when given. |
+| `restate` | Rewrites the last reply plainly with a catch-up and any user decision summary. | Leaves files, tasks, and git unchanged. |
+| `use-skill` | Fetches and runs a linked GitHub skill ephemerally and cleans up temp files. | Never installs permanently. Live user instructions and host limits override fetched text. |
+
+When touching `gh`, run `skills/engineering/gh/scripts/run <script>.ts --help` for `pr-snapshot.ts`, `pr-threads.ts`, `ci-failures.ts`, and `pr-reply.ts` and confirm each prints usage text and exits 0.

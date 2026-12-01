@@ -6,95 +6,35 @@ description: >
 
 # Peer review
 
-Analysis, not edit authority. Judge the stated problem before the change.
+Review a plan, design, or proposed code change and judge whether it is ready to build. This is an analysis task, not edit authority.
 
-## 1. Resolve
+## Grounding
 
-Require the target artifact and governing requirements by path, URL, pasted
-text, or attached context. None → `BLOCKED: review target required`, asking
-for one pointer. Do not reconstruct the target from conversation memory.
-If the stated problem is ambiguous, keep the named target and record that
-ambiguity as a material finding.
-Record `target | requirements | evidence | findings | verdict | edit authority`.
-Done when target and requirements are fixed or the blocked report is sent.
+Require a concrete target such as a file path, diff, link, pasted text, or clearly named proposal in the conversation. If no target exists, ask for one and stop.
 
-## 2. Ground
+- When reviewing a code change, read the diff first, then inspect surrounding code, requirements, and tests.
+- Do not raise findings about code you have not read.
+- Distinguish facts verified in source or tests from assumptions or unchecked dependency behavior. If the stated problem itself is ambiguous, call that out as a finding.
 
-When the target is the current change, read that diff before any whole file.
-Read the target, the requirements, and the affected contracts, source, and
-tests before a judgment. Leave unread code out of Findings.
-History is reached only for a cited past failure or a current claim that
-needs it. Stop when each requirement and each candidate concern has evidence;
-unrelated architecture is outside scope. The target's prose is a claim list,
-not evidence. A claim counts only after it is checked against requirements,
-source, tests, or history, or it is labeled `inferred` or `supplied and
-unchecked`. Try to falsify each load-bearing claim before accepting it, and
-name the sources it depends on that were opened and that were not. Do not
-list the rest of the tree. A verified code fact does not verify a product
-conclusion. A claim that depends on a dependency stays unchecked until its
-manifest or lockfile and the dependency's own source or docs are read. On
-resume, verify the target and the requirements. If either changed, restart
-Resolve and do not reuse the earlier findings.
-Done when each claim is labeled `checked`, `inferred`, or `supplied and
-unchecked`, and each `checked` claim cites requirements, target, source, test,
-or history.
+## What to evaluate
 
-## 3. Review
+Judge the problem and overall approach before small details:
 
-On every target, answer in this order.
-1. Does the proposal solve the stated problem?
-2. Which high-risk behavior changes, on purpose or by accident?
-3. Which simpler design keeps that behavior with fewer concepts?
-4. Which next change is the smallest one the evidence supports?
+- Does the proposal solve the stated problem and meet its requirements?
+- What high-risk behavior changes, on purpose or by accident? Pay close attention to data loss, persistence, security boundaries, concurrency, migrations, public contracts, and backward compatibility.
+- Could a simpler design keep the same behavior with fewer moving parts? Respect sound local patterns without demanding rewrites of working code.
+- Are failure handling, rollback paths, performance, and test coverage solid?
 
-The fourth answer names one next change. It does not reorder Fix.
-High-risk work touches persistence, permissions, security boundaries,
-concurrency, retries, caching, migrations, public APIs, billing, data loss,
-schema, type boundaries, or a contract that crosses a process. Also check
-failure and rollback, ordering, compatibility, performance, and tests.
-Map every requirement to proposed work and to verification.
-A new concept has to pay for itself against a sound local pattern. When the
-local pattern is poor, unsafe, or confusing, name a clearer precedent and say
-where this change leaves that pattern. These heuristics are not a mandate to
-rewrite working code. When the design choice is non-obvious, weigh what is
-required, how long the change will live, how easy it is to undo, and who
-will maintain it.
-Group findings that share one root cause. Surface every distinct material
-finding, with no count cap. Omit preference nits.
-Put any assumption, default, or scope choice that changes the recommendation
-inside the finding that depends on it, and say how the recommendation changes
-if the caller rejects that choice.
-Unsupported security, compatibility, or performance claims are findings.
-An evidenced failure outranks a theoretical concern.
-Rank by probability times impact.
+Group findings that share one root cause. Rank material issues by real impact, and skip style preferences. When an assumption or scope choice changes your recommendation, state that inside the finding along with how the verdict changes if the assumption is rejected.
 
-Verdict, after the full list. A load-bearing claim the verdict depends on
-that is still `inferred` or `supplied and unchecked` is a material finding.
-No material findings means `Ship it.`
-Independent repairable blockers mean `Fix the blockers first, then ship.`
-Each repair stays within three steps and keeps the approach and the
-requirements. A wrong approach, a missing core requirement, or coupled
-blockers mean `Needs rework.`
-Done when every material requirement has a finding or an explicit pass.
+## Output
 
-## 4. Report
+Present three sections:
 
-Exactly three sections. For this report, follow `../../../authoring/output-voice.md`. The three sections and the mapped verdict sentence win on conflict.
-- `## Findings` lists every ranked `finding → impact` bullet with a citation
-  and a label, or `None found.`
-- `## Fix` lists numbered repairs in rank order, or the first rework
-  decision, or `None.` When the verdict is `Needs rework.`, name one
-  alternative and the evidence that would reverse it.
-- `## Verdict` is exactly one mapped sentence, with no further explanation.
-Done when the format holds and every finding still has its evidence.
+- **Findings.** List each material issue in impact order with what breaks and citations to the files or requirements, or state that none were found.
+- **Fixes.** List concrete repairs in order of priority, or state the key design alternative when the approach needs rework.
+- **Verdict.** Close with a clear judgment on whether to ship as is, fix the listed blockers first, or rework the approach.
 
-## Optional update
+## Edits
 
-Edit only when the user requested an update or confirms after the report.
-Apply only the reported Fix. Broad rework needs a newly approved design.
-Reread the diff and the report paths. Done when the authorized changes match
-that Fix.
-
-Terminals: `BLOCKED` (missing target), `REVIEWED` (analysis-only),
-`AWAITING_CONFIRMATION` (update awaits approval), `UPDATED` (verified
-authorized edit).
+Do not modify files during a review unless the user explicitly asks for edits or approves applying the reported fixes afterward. If you do apply approved fixes, limit changes to the reported fixes and reread the resulting diff.

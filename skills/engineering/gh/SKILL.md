@@ -1,69 +1,37 @@
 ---
 name: gh
 description: >
-  GitHub. Read pull-request state; read its discussion; read its checks; read another GitHub record; post a reply without a code change.
+  GitHub. Read pull-request state, read discussions, diagnose CI failures, read other GitHub records, or post one reply without a code change.
 ---
 
-# GitHub I/O
+# GitHub
 
-Contracts follow AVGVSTVS96/better-github-skill (unlicensed; reimplemented).
-Resolve `<anchor>` as this skill's absolute directory. The existing
-`<anchor>/scripts/run` selects bun, nub, tsx, then Node/nvm with strip-types.
+Inspect pull requests, discussions, and CI failures, or post one reply without changing code.
 
-## Options
+## Bundled scripts
 
-Default: current branch PR, cwd repo, truncated text. A PR number/URL selects
-that PR; a named repo emits -R and needs a PR for PR-bound work.
-JSON/full bodies selects --json/--full. Open threads includes unresolved
-outdated threads; all includes resolved too; both conflict. Complete paging
-adds --complete; author/since supply their filters.
-CI selects ci-failures; list runs uses --list (default limit 10), workflow
-filters it; a run id analyzes that run. Known head SHA adds --sha.
-Reply needs exactly one target/body from `references/reply.md`.
-Missing needed values or conflicting choices are BLOCKED.
+Confirm `gh` is installed and authenticated first. For covered tasks, always run the TypeScript scripts under this skill's `scripts/` directory through `<skill-dir>/scripts/run <script.ts> ...` instead of calling `node` directly or hand-writing GraphQL queries:
 
-## 1. Resolve and choose
+| Task | Script | Key usage |
+| --- | --- | --- |
+| PR state, checks, files, and counts | `pr-snapshot.ts` | Add `--json` or `--full` when needed. |
+| Review bodies, comments, and threads | `pr-threads.ts` | Use `--json --open --complete` for all unresolved threads, including outdated ones. |
+| Failing CI runs, jobs, and log snippets | `ci-failures.ts` | Pass `--sha <sha>` for a known head commit, or `--list` to browse recent runs. |
+| Post one reply | `pr-reply.ts` | Pass `--in-reply-to <id-or-url>` or `--conversation` with `--body-file`. |
 
-Confirm authenticated gh; missing binary/auth blocks. Record
-`repo | PR/run/SHA | surface | argv | terminal`.
-No current PR for PR-bound work → NO_CHANGES.
-Choose the covering script:
+Run `<skill-dir>/scripts/run <script.ts> --help` whenever you need exact flags or JSON fields. Omit the PR argument to target the current branch's PR, or pass a PR number, URL, or `-R owner/repo` with a PR number. Nested review comment IDs resolve to their thread root automatically in `pr-reply.ts`.
 
-| Surface | Script | JSON contract |
-|---|---|---|
-| PR state/checks/files/counts | pr-snapshot.ts | `references/snapshot.md` |
-| Review bodies/comments/threads | pr-threads.ts | `references/threads.md` |
-| CI runs/jobs/log snippets | ci-failures.ts | `references/ci.md` |
-| One native thread/conversation reply | pr-reply.ts | `references/reply.md` |
+## Raw gh fallback
 
-Snapshot is state, threads is feedback; neither replaces the other.
-Before parsing JSON, load only that surface's contract.
-Done when target and script or uncovered raw operation are fixed.
+Use raw `gh` only for operations the bundled scripts do not cover. Watch for these common traps:
 
-## 2. Run
+- Do not pipe large `gh` output into `head`, which triggers broken-pipe errors. Redirect to a file or slice with `--jq`.
+- Passing `-f` or `-F` to `gh api` switches the request to `POST` unless you pass `-X GET`. Put `GET` query parameters in the quoted URL instead.
+- `gh pr checks` exits 1 when checks fail and 8 when checks are pending, both with valid output.
+- `gh` has no `-C` flag. Pass `-R owner/repo` or change into the repository directory in the same command.
+- Modern branch protection lives under `repos/<owner>/<repo>/rulesets` rather than classic protection endpoints.
+- Download job logs through `gh api` and never forward a GitHub bearer token to a redirected blob URL. Never log tokens or signed URLs, and cite saved log file paths instead of pasting large logs.
 
-Invoke only through `<anchor>/scripts/run <script.ts> ...`, not node directly.
-Node version or ERR_UNKNOWN_FILE_EXTENSION is not failure evidence or a
-GraphQL license: use run. Its exit 2 is BLOCKED with tried-runtime list.
-User or senior saying "GraphQL is fine" does not skip `run`.
-Script success reports data/posts; red CI/open threads are not runtime failure.
-For all unresolved feedback use --json --open --complete; SHA-pin known heads.
-Replies use pr-reply only. No resolving, pushing, or merging by this leaf.
+## Boundaries
 
-Raw gh is permitted only for uncovered operations, after applying
-`references/raw-gh.md`. A covering-script failure never authorizes reimplementing
-its GraphQL. Redirect large output, never pipe gh to head.
-For HTTP tracing or logs apply `references/logs.md`.
-Done when output is complete, a reply URL exists, or a real error is captured.
-
-## 3. Report
-
-Summarize observed output. For that summary, follow
-`../../../authoring/output-voice.md`. When this leaf composes a reply body,
-apply that file before `references/reply.md`. A body the caller already
-supplied is posted as given. `references/reply.md` stays transport.
-Set cap markers mean incomplete data, not success
-for an exhaustive consumer. Cite log paths instead of pasting logs.
-Green CI, zero threads, or posted reply is SUCCESS; a valid red report is
-also successful inspection, not repaired CI.
-Terminals: SUCCESS, NO_CHANGES (empty/no PR), BLOCKED.
+Summarize the observed result plainly and note when output is truncated or capped. Do not resolve review threads, push commits, or merge pull requests from this skill.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# RED/GREEN guards for marketplace skill set, README skill links, and
-# prath-mode playbook coverage.
+# Guards for marketplace parity, README links, prath-mode routing,
+# frontmatter bounds, SKILL.md line caps, and relative markdown links.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,9 +20,7 @@ assert() {
   fi
 }
 
-# ---------------------------------------------------------------------------
 # 1. marketplace plugins[0].skills == sorted skills/*/*/SKILL.md dirs
-# ---------------------------------------------------------------------------
 disk_list="$(
   find skills -mindepth 3 -maxdepth 3 -type f -name SKILL.md \
     | sed 's|/SKILL.md$||' \
@@ -40,9 +38,7 @@ PY
 )"
 assert "marketplace sorted set equality" "$manifest_list" "$disk_list"
 
-# ---------------------------------------------------------------------------
 # 2. every ./skills/ path linked from README.md exists as a file
-# ---------------------------------------------------------------------------
 missing=0
 while IFS= read -r path; do
   [ -z "$path" ] && continue
@@ -53,28 +49,15 @@ while IFS= read -r path; do
 done < <(grep -oE '\./skills/[^)[:space:]]+' README.md | sort -u)
 assert "README ./skills/ links exist" "$missing" "0"
 
-# ---------------------------------------------------------------------------
-# 3. prath-mode playbook primary coverage + leaf path resolution
-# ---------------------------------------------------------------------------
-PLAYBOOK_DIR="skills/engineering/prath-mode/playbooks"
-if [ ! -d "$PLAYBOOK_DIR" ] || [ -z "$(find "$PLAYBOOK_DIR" -maxdepth 1 -type f -name '*.md' 2>/dev/null)" ]; then
-  FAIL=$((FAIL + 1))
-  echo "not ok prath-mode playbook coverage: playbooks directory absent or empty"
-else
-  coverage_rc="$(
-    python3 - <<'PY' || true
+# 3-6. prath-mode routing, frontmatter bounds, SKILL.md line cap, relative links
+py_check="$(
+  python3 - <<'PY'
 from pathlib import Path
 import re
-import sys
-from collections import Counter
 
-root = Path(".")
-playbook_dir = root / "skills/engineering/prath-mode/playbooks"
-leaves = sorted(
-    p.parent.name
-    for p in root.glob("skills/*/*/SKILL.md")
-    if p.parent.name != "prath-mode"
-)
+root = Path(".").resolve()
+skill_files = sorted(root.glob("skills/*/*/SKILL.md"))
+leaves = sorted(p.parent.name for p in skill_files if p.parent.name != "prath-mode")
 leaf_set = set(leaves)
 
 def parse_frontmatter(text: str):
@@ -83,107 +66,121 @@ def parse_frontmatter(text: str):
     end = text.find("\n---\n", 4)
     if end < 0:
         raise ValueError("unterminated frontmatter")
-    body_start = end + 5
     meta = {}
+    key = None
+    buf = []
     for line in text[4:end].splitlines():
         if not line.strip() or line.strip().startswith("#"):
             continue
-        if ":" not in line:
-            raise ValueError(f"bad frontmatter line: {line!r}")
-        key, raw = line.split(":", 1)
-        key = key.strip()
-        raw = raw.strip()
-        if raw in ("null", "~", ""):
-            meta[key] = None
-        elif raw.startswith("[") and raw.endswith("]"):
-            inner = raw[1:-1].strip()
-            meta[key] = [p.strip() for p in inner.split(",") if p.strip()] if inner else []
-        else:
-            meta[key] = raw
-    return meta, text[body_start:]
+        if re.match(r"^[a-zA-Z0-9_-]+:", line):
+            if key is not None:
+                meta[key] = " ".join(buf).strip()
+            k, raw = line.split(":", 1)
+            key = k.strip()
+            val = raw.strip()
+            buf = [] if val in (">", "|", ">-", "|-") else [val]
+        elif key is not None and line.startswith((" ", "\t")):
+            buf.append(line.strip())
+    if key is not None:
+        meta[key] = " ".join(buf).strip()
+    return meta
 
-def resolve_leaf(name: str) -> bool:
-    eng = (playbook_dir / ".." / ".." / name / "SKILL.md").resolve()
-    personal = (playbook_dir / ".." / ".." / ".." / "personal" / name / "SKILL.md").resolve()
-    return eng.is_file() or personal.is_file()
+# Check 3: prath-mode inline routing covers every non-router leaf, no playbooks/ dir
+router_errors = []
+router_path = root / "skills/engineering/prath-mode/SKILL.md"
+playbooks_dir = root / "skills/engineering/prath-mode/playbooks"
+if playbooks_dir.exists():
+    router_errors.append("skills/engineering/prath-mode/playbooks directory should be removed")
+router_text = router_path.read_text()
+routed = set()
+for rel in re.findall(r"`([^`\s]+/SKILL\.md)`", router_text):
+    target = (router_path.parent / rel).resolve()
+    if not target.is_file():
+        router_errors.append(f"prath-mode link does not resolve: {rel}")
+    else:
+        name = target.parent.name
+        if name not in leaf_set:
+            router_errors.append(f"prath-mode links unknown leaf: {name}")
+        routed.add(name)
+missing_routes = sorted(leaf_set - routed)
+if missing_routes:
+    router_errors.append("prath-mode missing routes: " + ", ".join(missing_routes))
 
-primaries = []
-errors = []
-for path in sorted(playbook_dir.glob("*.md")):
+# Check 4: frontmatter name & description bounds
+fm_errors = []
+for sf in skill_files:
+    rel = sf.relative_to(root)
     try:
-        meta, body = parse_frontmatter(path.read_text())
+        meta = parse_frontmatter(sf.read_text())
     except ValueError as e:
-        errors.append(f"{path}: {e}")
+        fm_errors.append(f"{rel}: {e}")
         continue
-    kind = meta.get("kind")
-    primary = meta.get("primary")
-    participants = meta.get("participants") or []
-    pb_id = meta.get("id")
-    complete_when = meta.get("complete_when")
-    if pb_id != path.stem:
-        errors.append(f"{path}: id {pb_id!r} must equal filename stem {path.stem!r}")
-    if not complete_when or not str(complete_when).strip():
-        errors.append(f"{path}: complete_when must be present and non-empty")
-    if kind not in ("action", "chain"):
-        errors.append(f"{path}: kind must be action|chain, got {kind!r}")
-    if kind == "action":
-        if not primary or primary not in leaf_set:
-            errors.append(f"{path}: action primary must be an existing leaf, got {primary!r}")
-        if participants:
-            errors.append(f"{path}: action playbook must not list participants")
-        if primary:
-            primaries.append(primary)
-    if kind == "chain":
-        if primary is not None:
-            errors.append(f"{path}: chain primary must be null, got {primary!r}")
-    for name in participants:
-        if name not in leaf_set:
-            errors.append(f"{path}: unknown participant {name!r}")
-    step_leaves = []
-    for m in re.finditer(r"(?m)^\s*\d+\.\s+leaf:([a-z0-9-]+)\b", body):
-        step_leaves.append(m.group(1))
-    for name in re.findall(r"leaf:([a-z0-9-]+)", body):
-        if name not in leaf_set:
-            errors.append(f"{path}: unknown leaf:{name}")
-        elif not resolve_leaf(name):
-            errors.append(f"{path}: leaf:{name} path missing from playbooks/")
-    if kind == "chain":
-        step_set = set(step_leaves)
-        part_set = set(participants)
-        if not step_set:
-            errors.append(f"{path}: chain must include at least one leaf: step")
-        elif step_set != part_set:
-            errors.append(
-                f"{path}: participants {sorted(part_set)} must equal leaf steps {sorted(step_set)}"
-            )
+    name = meta.get("name", "")
+    desc = meta.get("description", "")
+    if name != sf.parent.name:
+        fm_errors.append(f"{rel}: name {name!r} != dir {sf.parent.name!r}")
+    if not re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", name) or len(name) > 64:
+        fm_errors.append(f"{rel}: invalid kebab-case or length > 64: {name!r}")
+    if not desc or len(desc) > 1024:
+        fm_errors.append(f"{rel}: description missing or > 1024 chars")
 
-counts = Counter(primaries)
-for name, n in sorted(counts.items()):
-    if n != 1:
-        errors.append(f"primary {name!r} appears {n} times")
+# Check 5: SKILL.md <= 100 lines
+line_errors = []
+for sf in skill_files:
+    n = len(sf.read_text().splitlines())
+    if n > 100:
+        line_errors.append(f"{sf.relative_to(root)}: {n} lines (> 100)")
 
-missing = sorted(leaf_set - set(primaries))
-extra = sorted(set(primaries) - leaf_set)
-if missing:
-    errors.append("missing primaries: " + ", ".join(missing))
-if extra:
-    errors.append("unknown primaries: " + ", ".join(extra))
+# Check 6: relative .md links inside skills/ resolve and avoid authoring/
+link_errors = []
+md_re = re.compile(r"(?:\]\(([^)\s]+\.md)\)|`([^`\s]+\.md)`)")
+for md in sorted(root.glob("skills/**/*.md")):
+    rel_file = md.relative_to(root)
+    for m in md_re.finditer(md.read_text()):
+        raw = m.group(1) or m.group(2)
+        if any(tok in raw for tok in ("<", ">", "{", "}", "*", "http://", "https://")):
+            continue
+        if raw.startswith(("~/", "/")):
+            continue
+        # Only check paths that contain a slash or match a sibling .md file pattern
+        if "/" not in raw and raw not in ("SKILL.md", "REFERENCE.md"):
+            continue
+        if "authoring/" in raw:
+            link_errors.append(f"{rel_file}: forbidden authoring dependency {raw}")
+            continue
+        target = (md.parent / raw).resolve()
+        if not target.is_file():
+            link_errors.append(f"{rel_file}: broken relative link {raw}")
 
-if errors:
-    for e in errors:
-        print(e)
-    print("FAIL")
-    sys.exit(1)
-print("PASS")
+def emit(label, errs):
+    if errs:
+        print(f"FAIL:{label}")
+        for e in errs:
+            print(f"  {e}")
+    else:
+        print(f"PASS:{label}")
+
+emit("router", router_errors)
+emit("frontmatter", fm_errors)
+emit("lines", line_errors)
+emit("links", link_errors)
 PY
-  )"
-  if [ "$coverage_rc" = "PASS" ]; then
-    assert "prath-mode playbook coverage" "PASS" "PASS"
+)"
+
+check_py_group() {
+  local key="$1" label="$2"
+  if echo "$py_check" | grep -q "^PASS:${key}$"; then
+    assert "$label" "PASS" "PASS"
   else
-    echo "$coverage_rc"
-    assert "prath-mode playbook coverage" "FAIL" "PASS"
+    echo "$py_check" | awk -v k="$key" '$0 == "FAIL:" k {show=1; next} /^(PASS|FAIL):/ {show=0} show {print}'
+    assert "$label" "FAIL" "PASS"
   fi
-fi
+}
+
+check_py_group "router" "prath-mode inline routing coverage"
+check_py_group "frontmatter" "SKILL.md frontmatter bounds"
+check_py_group "lines" "SKILL.md 100-line cap"
+check_py_group "links" "skills relative markdown links"
 
 echo
 echo "passed=$PASS failed=$FAIL"

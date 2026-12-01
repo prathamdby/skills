@@ -6,82 +6,45 @@ description: >
 
 # Autoplan
 
-Analysis only. Deliver one plan in thread, or at the caller's named path.
+Write one grounded implementation plan in the thread, or at a file path the user names. Do not ask clarifying questions, and do not edit repository files.
 
-## Options and triage
+## Scope and depth
 
-Default: current repo, standard depth, thread output. Quick/sketch uses Shape
-and Risks with always-on lenses. Thorough/risky/migration uses deep, winning
-over quick; a named area scopes evidence. Resolve conflicting scope narrowly
-and record both readings under Assumptions; never ask.
+Default to the current repository and standard depth. Adjust depth to fit the request:
 
-Before evidence, `BLOCKED` if no groundable verb/object/area, a non-repo intent
-has no plannable target, or building rather than planning was requested.
-Name the missing piece and one workable example; emit no lenses/map/milestones
-on refusal. A build request does not authorize product edits by this skill.
+- For a trivial one-file change with no contract or data changes, give a short plan covering the approach, affected files, and first step.
+- For a quick sketch, cover the proposed approach and the main risks.
+- For complex, risky, or migration work, analyze deeper and break delivery into reviewable vertical milestones.
 
-Trivial means one module, no contract/data/signature change, and one-sentence
-behavior. Return `DIRECT` plus that sentence and three lines: shape, files,
-first step; no lenses. Otherwise record `intent | scope | depth | terminal`.
-Done when triage has a terminal or a grounded target.
+If the request has no concrete target to plan, state what is missing and give one clear example, then stop. If the request mixes planning with building, plan only and make no product edits.
 
-## 1. Evidence
+## Grounding
 
-Check whether the requested contract already exists; harden an existing match,
-not rebuild it. Locate sibling recon's installed `SKILL.md` to resolve its
-anchor and shared/legacy memory rules. Read a repository-verified snapshot
-whose head resolves; do not invoke a refresh merely to read it. Without usable
-memory, cold-scan at most three anchors for each of at most 30 manifest modules.
-Missing recon is not an evidence dependency: use that bounded scan instead.
+Read the codebase before designing. Check whether the requested behavior already exists so you extend or harden it instead of rebuilding it.
 
-Scan ADR trees (`docs/adr/`, `adr/`, `doc/adr/`, `docs/decisions/`) silently
-when absent. Note TODOs, recent reverts, and duplication. Dirty content is an
-Assumptions overlay, not proof of existing contracts. Every later claim cites
-a path/test/ADR, a scoped no-match result, or an explicit missing-evidence
-Assumption; cite inherited patterns. Done when material claims have provenance.
+- If a saved map exists in `~/.recon/` for this repository, read it for orientation without rebuilding or refreshing it.
+- Read relevant source files, tests, manifests, and any architecture docs directly. Note duplication or recent reverts that affect the change.
+- Base claims on files you read. Whenever evidence is missing or requirements are ambiguous, state your choice under Assumptions instead of asking.
 
-## 2. Lenses
+## Analysis
 
-Apply all always-on probes in `REFERENCE.md`: contracts/API, failure/rollback,
-longevity/debt. For a leaf, playbook, or matcher, also apply
-`references/router-contracts.md`.
+Evaluate the real risks that apply to this change and skip domains that do not apply:
 
-Score every probe for each activated lens, turning a hit into a cited risk
-owned by a plan step; close each lens pass with cite, risk → step, or no evidence.
-Deep activates all. Otherwise load only triggered lenses:
-- Schema/backfill, stored artifacts, toolchain: `references/data.md`.
-- External consumers/stored payloads: `references/compatibility.md`.
-- Auth/secrets/PII/untrusted input: `references/security.md`.
-- Hot paths/cost-bearing calls: `references/cost.md`.
-- Services/deployment/paging: `references/operations.md`.
-State one skip line per inactive lens. Done when every active probe is scored
-and each risk has an owner.
+- Always check API and module contracts, failure and rollback paths, and long-term maintenance cost.
+- Check data formats, stored files, or migrations when persistence or cached state changes.
+- Check backward compatibility when external consumers, manifests, or stored formats depend on the code.
+- Check authentication, secrets, personal data, and untrusted input when touching security boundaries.
+- Check hot paths, query fan-out, and context or runtime cost when performance matters.
 
-## 3. Plan
+## Plan output
 
-For this plan, follow `../../../authoring/output-voice.md`. The section list
-in Plan, including Assumptions, wins on conflict.
-Specify decisions, changed contracts, constraints, and deviations from cited
-patterns, not implementation bodies or restatements. Standard/deep includes:
-Assumptions; Shape (bold sentence + pattern); Layer map (NEW/CHANGED roles);
-phase sequence; file-plus-symbol grounding (prose: file + contract step);
-worst-first Risks (probability × impact, or stated judgment); Milestones;
-non-goals. Sketch includes only Shape and Risks.
+Write decisions, changed contracts, constraints, and deviations from local patterns rather than full implementation code. Include these sections for standard and deep plans:
 
-Small work is one PR. Larger work lists every milestone in build order, and
-each milestone is one reviewable vertical PR. Approval covers that whole
-list, in that order. The first milestone is the thinnest end-to-end
-contract/check slice. Later milestones stay in the same approval. Do not
-ask which milestone to build.
-Name landed symbols, expected success and relevant failure outcomes, and
-assertions or observed manual results proving them. Exit zero alone is not
-proof.
-End the plan on its last section. End a DIRECT reply on its three lines.
-End a BLOCKED reply on the missing piece and the workable example. Add no
-next step, handoff, review route, or ship route in any section. A route the
-caller already has stays with the caller. Name a skill or file when the work
-changes it.
-Done with `PLANNED` when behavior is grounded or assumed, risks are owned,
-and every milestone has outcome-linked checks.
+- **Assumptions.** State every scope choice, default, or missing piece of evidence the plan relies on.
+- **Approach.** Lead with one bold sentence that summarizes the design, then explain how it fits existing patterns.
+- **Affected files.** List new, changed, and removed files or modules with their responsibilities.
+- **Risks.** Order concrete risks from highest to lowest impact, citing the files involved and naming the step that handles each risk.
+- **Milestones.** Keep small work to one pull request. Split larger work into ordered, reviewable vertical pull requests, starting with the thinnest end-to-end slice. Name the concrete behavior and checks that prove each milestone works.
+- **Non-goals.** Name what this plan leaves out.
 
-Terminals: `PLANNED`, `DIRECT`, `BLOCKED`.
+End cleanly on the last section with no extra handoff or next-step boilerplate.

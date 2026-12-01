@@ -1,49 +1,41 @@
 # Skill authoring
 
-Skills make the agent follow a predictable process, not produce identical output.
+Skills give an agent clear goals, defaults, and hard boundaries without micromanaging how the model works.
 
-## Authority and ownership
+## Structure and ownership
 
-- Before writing a skill, propose its name, location, options, and structure;
-  obtain explicit user confirmation. Approval to implement that plan counts.
-- Skills live at `skills/<category>/<name>/SKILL.md`, normally in `engineering/`
-  or `personal/`. Use this tree, not `.agents/skills/`.
-- The leaf owns invocation, options, procedure, and terminals; routers own order.
-- Keep every-run instructions inline. Disclose branch-only material through a
-  pointer naming both the condition and the required action. No read-first gate.
-- Preserve behavior when pruning. Remove a guardrail only with behavioral evidence.
+- Propose a new skill's name, location, and scope and get explicit user confirmation before creating it. Approval of a plan counts.
+- Place skills at `skills/<category>/<name>/SKILL.md`, normally under `engineering/` or `personal/`. Do not author skills in `.agents/skills/`.
+- Keep each skill self-contained in `SKILL.md` whenever practical. Split out a `references/` file only when one branch needs heavy detail that most runs skip.
+- Do not rely on relative paths outside the skill directory, except explicit sibling skill links such as `../gh/SKILL.md` or `../commit/SKILL.md`. Installed skills must work standalone.
+- Each leaf skill owns its own behavior. `prath-mode` owns only routing and multi-step workflow order.
 
-## Description triggers
+## Writing style
 
-The frontmatter field stays named `description`. It is a context pointer.
+Write every skill in plain, direct prose using complete sentences. Follow Cursor's `unslop` rules:
 
-A model-invoked skill front-loads the leading word, names one trigger per
-distinct branch, collapses synonyms of that branch, and cuts identity the
-body already carries. Keep the detail that separates it from a neighbor.
+- Use active voice, concrete words, and one idea per sentence.
+- Write whole sentences with articles and verbs. Avoid telegraphic shorthand, arrows, and slash-piled fragments.
+- Avoid em dashes, en dashes, and parenthetical substitutes. Use periods or commas.
+- Use colons only before lists or examples.
+- Avoid AI filler, abstract metaphor nouns, synthetic pipe-delimited ledgers, and custom uppercase terminal codes.
+- State what must happen and what must never happen. Trust modern models to choose ordinary commands and report outcomes plainly.
 
-A user-invoked skill (`disable-model-invocation: true`) uses a human-facing
-one-line summary with trigger lists stripped.
+## Frontmatter descriptions
 
-Leave the procedure and the result in the body.
+- A model-invoked skill uses a short, specific `description` starting with a leading action word so the model picks the right skill without overlapping neighbors.
+- A user-invoked skill with `disable-model-invocation: true` uses a plain one-line summary for humans.
 
 ## Before committing
 
-Run `bash scripts/skill-guards.test.sh`, then check every touched skill:
+Run `bash scripts/skill-guards.test.sh` and verify every touched skill:
 
-1. Frontmatter `name` matches its directory, is kebab-case, and is at most 64 characters.
-2. `description` exists, is at most 1024 characters, and follows
-   Description triggers.
+1. Frontmatter `name` matches its directory, uses kebab-case, and is at most 64 characters.
+2. Frontmatter `description` is present, clear, and at most 1024 characters.
 3. `SKILL.md` is at most 100 lines.
-4. README has its `/<name>` Quickstart entry and Reference link.
-5. Real `.md` links and backticked paths resolve; ignore `<placeholder>` paths.
-6. Claude `plugins[0].skills` exactly matches the sorted skill-directory set.
-7. Every non-router leaf has exactly one primary action playbook; all playbook
-   leaves and participants resolve. Here the router exception is `prath-mode`.
+4. `README.md` has its `/<name>` Quickstart entry and Reference link.
+5. Every relative `.md` link inside `skills/` resolves to a real file and does not depend on `authoring/`.
+6. `.claude-plugin/marketplace.json` `plugins[0].skills` matches the sorted skill directories.
+7. `skills/engineering/prath-mode/SKILL.md` routes every non-router leaf skill.
 
-When adding, renaming, or removing a skill, apply the README and playbook
-maintenance procedure in `authoring/README.md`. When drafting or restructuring
-agent-facing documents, apply its pointer, option, and ownership rules. For
-behavior changes or compression, run the relevant cases in `authoring/verification.md`.
-
-README describes whole-skill intent. Reread the full leaf before changing its
-entries; procedural refinements alone do not require README changes.
+When adding, renaming, or removing a skill, follow `authoring/README.md`. For behavioral changes, run the relevant checks in `authoring/verification.md`.

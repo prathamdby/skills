@@ -6,53 +6,28 @@ description: >
 
 # Commit
 
-## Options
+Save the targeted git changes as a clean commit whose message comes from the diff alone.
 
-Default: staged, conventional, trailers denied; hooks off only where host
-policy permits bypass, otherwise hooks on. "Unstaged work" requires an empty
-index; untracked files stay excluded. "Plain subject"/"simple message" selects
-simple. "Run hooks"/"do not skip hooks" selects on. Explicit identity-trailer
-requests opt in only to those trailers. Conflicting scopes/styles or missing
-needed values block; hook failure does not change the chosen policy.
+## Scope
 
-## 1. Lock
+Default to staged changes. If the user asks to commit unstaged work, stage only the intended tracked files and leave untracked or unrelated files untouched. If the chosen scope is empty, stop and report what other changes exist without switching scopes silently.
 
-Read status and the selected diff (cached for staged, worktree for unstaged).
-Empty → NO_CHANGES, naming other layers without switching. Hash selected bytes
-with git hash-object. For unstaged, block if index is nonempty.
-Record `scope | style | hooks | requested trailers | hash | paths | message | command | SHA | terminal`.
-Done when intended bytes and out-of-scope work are fixed.
+## Commit message
 
-## 2. Draft and trace
+Read the diff you are committing and write the message from those hunks alone. Do not pull wording from conversation history, pull request threads, branch names, or unstated motives.
 
-Load the selected style and rejection check in `REFERENCE.md`.
-Draft only from locked hunks, not session/ticket/plan/branch/reviewer context
-or a prior review-follow-up draft. Map every message line to proving hunks.
-Rewrite unproved copy and all rejected forms. Use one subject -m and at most
-one body -m, not an editor, HEREDOC, -F, -a, or an argument per bullet.
-Done when style, clean-room trace, and requested-trailer policy pass.
+- Default to Conventional Commits formatted as `type: description`, using `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `style`, or `perf`. Keep the subject concise, around 50 characters, imperative, lowercase after the type, and without a trailing period.
+- When the user asks for a simple message, write one imperative sentence-case line without a type prefix.
+- Add a brief body only when the diff contains important details the subject leaves out. Explain what changed and why the diff needs it rather than walking through the code line by line.
+- Never write review narration such as "address review feedback", "per comments", or "review follow-up". Never invent ticket IDs or claims the diff does not prove.
 
-## 3. Commit
+## Hooks and trailers
 
-Rehash immediately before mutation; movement restarts Lock. For unstaged,
-stage only locked tracked paths and require cached bytes equal the snapshot.
-Use separate literal argv values for subject/body; shell variables must
-preserve quotes, backticks, dollars, backslashes, and newlines.
-Run hooks when required/chosen; bypass only if both recorded policy and host
-permit it. Done when one commit exists; errors/interruption are BLOCKED with
-stderr and any index mutation, never silently changing hook policy.
+- Run git hooks normally by default. Skip hooks only when the user explicitly asks and host policy permits it.
+- Do not add `Co-authored-by`, `Signed-off-by`, `Made-with`, or tool marketing footers unless the user explicitly asks for them.
 
-## 4. Verify
+## Commit and verify
 
-Compare commit diff/paths and `%B` to the locked snapshot/message, check command
-shape/hook policy and preservation of unrelated work. Mismatch blocks with SHA
-and exact difference. For denied trailers always apply Trailer hygiene in
-`REFERENCE.md`; with opt-in, apply it when an unrequested banned line appears.
-Keep the REPL strip and unpublished/run-owned-HEAD checks; a clean -m is not
-proof of clean HEAD. Done when commit and message match after any safe amend.
+Pass commit messages safely so quotes, backticks, dollar signs, and newlines stay intact. After committing, inspect `git log -1 --format=%B` and `git show --stat` to verify the committed files and message match what you intended and that unrelated work stayed untouched.
 
-Report SHA, subject, scope, hooks/trailers, trace, amend status, and remaining
-tracked/untracked work. For that report, follow
-`../../../authoring/output-voice.md`. The report is not the commit message.
-The message contract stays in `REFERENCE.md`.
-Terminals: SUCCESS, NO_CHANGES, BLOCKED. Never push.
+If a local hook injected an unrequested trailer or tool footer into the new unpublished commit, amend it once to remove the unwanted line and verify `HEAD` again. Never amend a commit that is already on a remote, and never push from this skill. Report the commit SHA, subject, scope, and any remaining uncommitted files.

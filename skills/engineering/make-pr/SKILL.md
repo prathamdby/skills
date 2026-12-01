@@ -6,65 +6,31 @@ description: >
 
 # Make PR
 
-## Options
+Push committed branch work and create a pull request, or update the open pull request for this branch.
 
-Default: base main, no ticket/issue, imperative sentence-case title, non-draft
-creation. "Target <branch>" selects base; "draft PR" selects draft creation.
-Updates preserve existing draft state unless the user explicitly requests
-conversion. "Ticket <id>" / "prefix [<id>]" supplies only that exact prefix.
-"Issue N" / "fixes #N" / "closes #N" authorizes one `Closes #N` per issue.
-Issue URLs yield N only from `/issues/N`; pull URLs do not. Bare #N, missing
-values, or conflicting options block. Infer no ticket/issue from other context.
-"Conventional title" loads formatting and rejection rules in
-`../commit/REFERENCE.md`; verify that dependency exists first.
+## Preflight
 
-## 1. Preflight
+Default the base branch to `main` unless the user names another target. Fetch the remote and check the repository state before drafting:
 
-Resolve branch, target, status, upstream, and open PR. Use configured push
-remote or origin; fetch before comparison. Block on detached HEAD, target
-equal to current branch, missing target, fetch failure, behind/diverged
-upstream, dirty/untracked files, several open PRs, or a different existing base.
-Ignore closed PRs. Record
-`branch/base | remote | diff hash | PR | draft | title/body/depth | mutation | terminal`.
-Done when clean branch, fixed base, and create/update are known.
+- Require a clean working tree with no uncommitted or untracked files, an attached branch different from the base branch, and a branch that is not behind its upstream.
+- Check for an existing open pull request on this branch so you update it rather than creating a duplicate. Ignore closed pull requests.
+- Inspect `git diff <base>...HEAD`. If the diff is empty, stop and report that there are no changes to publish.
 
-## 2. Draft from the locked diff
+## Title and description
 
-Read and hash only `git diff <target>...HEAD`; empty → `NO_CHANGES`.
-Default title is imperative sentence case, at most 60 characters, no type or
-period. Conventional keeps commit's 50-character limit. An explicit ticket
-prefix is exempt from length and ticket rejection, not proof of ticket claims.
+Ground the title and description in the branch diff. Write plainly and directly, using complete sentences with no filler, vague claims, or AI prose tells.
 
-For a nonempty diff, apply body, depth, and style rules in `REFERENCE.md`.
-Use `references/views.md` only for a theme needing a fenced view.
-Trace every title phrase, body line, caption, and visual label to hunks;
-only explicitly authorized Closes footers are exempt.
-Done when format, depth, exact issue set, and clean-room trace pass.
+- Write a concise imperative sentence-case title under 60 characters with no trailing period. Use a conventional title or an explicit ticket prefix when the user asks.
+- Scale the description to the size and complexity of the change. State what changed, why it matters based on the diff, and any notable risks, breaking changes, or constraints a reviewer should know.
+- Include short code snippets, diffs, or diagrams only when they make a complex boundary, schema, or flow clearer.
+- Add `Closes #N` only for issue numbers the user explicitly asked to close. Never infer or guess issue links. Include user-provided URLs when requested.
 
-## 3. Publish
+## Publish and verify
 
-Recheck status and diff hash; movement returns to Preflight. Push missing/ahead
-upstream normally, never force; fetch and require upstream equals local HEAD.
-Create with explicit base/head and requested draft state, or update copy
-while preserving draft, reviewers, labels, assignees, and projects. Only an
-explicit draft conversion authorizes changing that state.
-Record each successful mutation; on interruption re-preflight instead of
-repeating a successful push/create. Register the URL with the host's PR-link
-tool when available, including existing PRs when work starts.
-Done when a PR URL or captured mutation error exists.
+- Push the branch normally if needed. Never force push.
+- Create the pull request with the requested draft state, or update the existing pull request while preserving its draft state, reviewers, labels, assignees, and projects unless the user asked to change them.
+- Read back the remote pull request after creating or updating it to confirm the title, base branch, draft state, and body match. If a hook or tool appended unwanted marketing footers to the body, remove them and verify again.
 
-## 4. Read back
+## Boundaries
 
-Verify URL, base/head, title/body, draft, and preserved fields against the
-ledger. A partial API result or non-body mismatch permits one mutation retry
-after read-back, then `BLOCKED` with field differences. For an appended body
-or footer, apply `references/body-hygiene.md`.
-Confirm the three body headings, one-sentence Why, Special bounds, and exact
-Closes set. Auth/rate-limit/fetch/push/platform errors block.
-Report create/update, push, URL, depth, body strip, and trace only after match.
-For that thread report, follow `../../../authoring/output-voice.md`.
-Headings and the hunk trace stay in `REFERENCE.md`.
-Done when remote state and ledger agree.
-
-Terminals: `SUCCESS`, `NO_CHANGES`, `BLOCKED`. No commits, force pushes,
-reopening closed PRs, builds, or tests in this leaf.
+Never create commits, force push, reopen closed pull requests, or run builds and tests from this skill. Report the pull request URL, whether it was created or updated, and any push or cleanup performed.

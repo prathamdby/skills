@@ -6,56 +6,24 @@ description: >
 
 # Handoff
 
-## Route and privacy
+Save compact, verified session context for a later run, or resume work from an existing handoff.
 
-Default create: `<anchor>/handoffs/handoff-<YYYY-MM-DD-HHmmss>.md`, with anchor
-this skill's absolute directory. "Save to <path>" selects create there;
-"resume <path>" selects resume. Both together, missing values, or malformed
-required Context/Open tasks block. Resolve all paths absolutely.
-A named live focus overrides the saved one.
+## Storage
 
-Redact tokens/cookies, keys, passwords/connection credentials, private or
-authenticated URLs, emails/PII, certificates, and environment values.
-Use `[REDACTED: token]`, `[REDACTED: password]`, `[REDACTED: private-key]`,
-`[REDACTED: pii]`, or `[REDACTED: url]` for those values.
-Environment values become `NAME=[REDACTED]`. Preserve variable names, command
-shapes, exit codes, and artifact pointers, not sensitive values.
-Never weaken redaction to make a command copyable.
-No full diffs/plans/logs/transcripts.
-The bound is 12 KB, eight open tasks, twelve artifacts; one to five bullets
-per section, omitting empty optional sections.
+Save new handoffs outside the skill directory at `~/.handoffs/handoff-<YYYY-MM-DD-HHmmss>.md` by default, or at a path the user specifies. On resume, open any explicit path the user provides, including older files stored in legacy folders such as `~/.agents/skills/handoff/handoffs/`.
 
-## Create
+## Creating a handoff
 
-1. Resolve a writable path/parent. Record
-   `create | path | facts | redaction | written | terminal`.
-   Done when output can be written.
-2. Select actionable current facts: plan, branch/PR/commits, dirty paths,
-   blockers, durable decisions; mark superseded material. Apply
-   `references/create.md` to draft required sections and workflow state.
-   Done when each fact helps the next agent act.
-3. Scan draft twice for sensitive values, validate bounds/sections, atomically
-   replace through a sibling temporary file, then scan the final file.
-   Done when structure, bounds, three scans, and existing file pass.
-4. Report path, captured scope, and `resume the handoff at <absolute-path>`.
-   For that report, follow `../../../authoring/output-voice.md`. The required
-   resume phrase, bounds, and redaction win on conflict.
-   Done when file and resume instruction exist.
+Write a concise, pointer-based document that lets the next session continue the work:
 
-## Resume
+- Include the repository path, branch, task goal, ordered open tasks, durable decisions, blockers, and pointers to relevant files, commits, or pull requests.
+- Point to paths and commit SHAs instead of pasting full diffs, logs, or transcripts. Mark superseded plans or decisions clearly.
+- Redact all tokens, passwords, private keys, cookies, credentials, authenticated URLs, secret environment values, and personal data before writing. Replace sensitive values with clear redaction placeholders and never weaken redaction to keep a command copyable.
+- Report the absolute saved path and what was captured.
 
-1. Resolve/read; absent → BLOCKED with path. Record
-   `resume | focus | artifact status | task | terminal`.
-   Done when required Context/Open tasks are valid.
-2. Apply `references/resume.md` to verify paths, branch/dirty state, commits,
-   PRs, and installed skills; classify current/moved/missing/superseded.
-   Redact while reading referenced artifacts. Done when stale facts cannot act.
-3. Choose highest-priority unblocked task under live focus and begin it,
-   recovering only its artifact context. No task → evidenced BLOCKED, not
-   another summary. Done at success, a real blocker, or confirmation gate.
-4. Report drift and work outcome. For that report, follow
-   `../../../authoring/output-voice.md`. The required resume phrase, bounds,
-   and redaction win on conflict. Create no new handoff unless requested.
+## Resuming a handoff
 
-Terminals: SUCCESS, BLOCKED, AWAITING_USER, INTERRUPTED, with evidence.
-On interruption revalidate artifacts touched since the last validation.
+- Read the handoff file and verify every referenced file path, branch, working tree status, commit, pull request, and skill before acting on it.
+- Note anything that moved, changed, or is now obsolete.
+- Follow any live focus the user provides, pick up the highest-priority unblocked task, and continue the work instead of stopping at a summary.
+- Do not create a new handoff unless the user asks.

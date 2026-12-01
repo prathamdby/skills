@@ -6,48 +6,32 @@ description: >
 
 # Deslop
 
+Remove unnecessary complexity and clutter from a git diff while keeping behavior identical.
+
 ## Scope
 
-Default staged (`git diff --cached`). Unstaged/worktree → git diff;
-against/since <branch> → committed triple-dot diff. Conflicting scopes,
-missing base, or ambiguous values block. An empty scope never switches.
+Default to staged changes using `git diff --cached`. When the user asks for unstaged changes, use `git diff`. When the user names a base branch, use `git diff <base>...HEAD`.
 
-## 1. Lock
+If the selected scope is empty, stop and mention where other changes exist without switching scopes on your own.
 
-Capture status, selected diff, sorted paths, original index, and SHA-256 of
-scope name plus complete diff. Record
-`scope/hash | file | checked hunks | kept instances | verification | terminal`.
-Empty → NO_CHANGES, naming other layers without touching them. Staged targets
-with unstaged hunks block the whole run; committed-base targets with staged/
-unstaged work also block. Done when editable bytes and staging boundaries are fixed.
+## What to clean
 
-## 2. Classify
+Read each changed file and nearby code in the same module so your cleanup matches local conventions. Remove clutter introduced in the selected diff:
 
-Read every changed file and at most two same-directory norm-setting neighbors
-per module. Apply all six categories in `REFERENCE.md` to every hunk.
-Record path/lines, primary category, local evidence, smallest atomic edit;
-secondary only for another edit. Update sorted-file progress after each file.
-On resume rehash; restart changed current work and retain completed entries
-only for unchanged hunks. Done when every hunk has six-category coverage;
-no instances → CLEAN.
+- Comments or doc blocks that restate the code, dead code, commented-out blocks, or stale boilerplate.
+- Redundant null checks, duplicate validation, unhelpful type assertions, or try-catch blocks that swallow errors or clash with local error handling.
+- Single-use wrappers, needless indirection, one-use variables that add no clarity, or patterns foreign to surrounding files.
+- Deep nesting, repeated computation, or clever one-liners that a straightforward local pattern makes easier to read.
 
-## 3. Edit
+## Guardrails
 
-Apply all reference guardrails; drop uncertain instances. Use the smallest
-locally established form, preserving logic, timing, errors, side effects,
-validation, API, and useful abstraction.
-Unstaged/base never stage. Staged stages only edited targets proven to have
-had no pre-existing unstaged work. Done when each kept instance is gone and
-the original index is preserved except authorized staged-target updates.
+- Prefer clear, explicit code over compact code.
+- Drop any cleanup you are not certain preserves exact behavior, timing, error handling, side effects, public interfaces, and validation.
+- Keep a safety check unless types, verified callers, or tests prove it is redundant.
+- Keep edits within the purpose of the selected diff.
 
-## 4. Verify
+## Staging and verification
 
-Recheck selected diff/status, no new slop or moved out-of-scope layers.
-Executable/type/control/error/validation/API edits require the narrowest
-covering test; missing/failing required tests block. Docs/comments/whitespace
-may use diff audit alone. Report scope, files, category counts, staging
-preservation, audit, tests. For that report, follow
-`../../../authoring/output-voice.md`. Category counts and the staging report
-fields win on conflict. Done when each edit and staging invariant is proved.
-
-Terminals: SUCCESS, CLEAN, NO_CHANGES, BLOCKED. No commits or scope expansion.
+- Protect unrelated staged and unstaged work. Never create commits.
+- When cleaning staged changes, restage only the files you intentionally edited. If a target file has mixed staged and unstaged hunks that you cannot separate cleanly, stop and tell the user before editing it.
+- Run the narrowest tests that cover executable, type, control-flow, error-handling, or API edits. Report which files you cleaned, what changed, and which tests or diff checks verified the result.

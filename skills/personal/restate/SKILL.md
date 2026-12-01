@@ -1,57 +1,22 @@
 ---
 name: restate
 description: >
-  Restate. Say the last reply again in plain words, including the catch-up and any decision.
+  Restate. Say the last reply again in plain words, including a catch-up and any decision.
 ---
 
 # Restate
 
-## Options
+Rewrite your last user-visible reply in plain, everyday language so someone who skipped the technical detail can understand it on its own.
 
-The source is the agent's previous user-visible message in this conversation.
-The window is every turn after the user's previous message through that
-reply. "Restate", "say that again simply", "catch me up", and "what do I
-need to decide" select this procedure.
+## What to include
 
-A request to keep the jargon, skip the catch-up, rewrite some other text,
-or change the underlying work blocks. No previous message blocks.
-Record `source | window | decisions | terminal`.
+1. **Plain restatement.** Explain the previous message clearly using short sentences and ordinary words. Keep all facts, names, and outcomes accurate, and trim repetition. Use a technical term only when the user used it or the meaning disappears without it.
+2. **Catch-up.** Briefly summarize what changed, what finished, and what is still open across the work since the user's prior message. If the restatement already covers this, one short sentence is enough.
+3. **Decision summary.** If a choice or action is waiting on the user, close by naming the decision, the key facts, and what each option leads to. Leave this section out when nothing is waiting on the user.
 
-## Voice
+## Boundaries
 
-Write as one person talking to another. Use everyday words and short
-sentences. Keep the facts, names, and outcomes. Say each thing once, in
-fewer words than a long source. Use a specialist term only when the user
-used it or the fact disappears without it. For this reply, follow
-`../../../authoring/output-voice.md`. The three-part order and the catch-up
-item win on conflict.
-
-## 1. Gather
-
-Read the source message and the window. Fix what changed, what finished,
-what is still open, and every action or decision waiting on the user.
-Use only facts the conversation supports.
-Done when the source, window, and user decisions are fixed, or the run is
-blocked.
-
-## 2. Write
-
-The reply has this order:
-
-1. Restate the source so a reader who missed it can follow it alone.
-2. Catch up on the window: what changed, what finished, and what is still
-   open. When that repeats the restatement, one placing sentence is enough.
-3. When the user has an action or decision, close with an executive summary:
-   the choice, the facts that matter, and what each option leads to. Several
-   decisions each get that context. No user decision means no summary.
-
-Done when the reply is plain, complete for the window, and every user
-decision can be made from the summary.
-
-## 3. Deliver
-
-Send the reply in the current conversation. Leave files, tasks, and git
-unchanged.
-Done when the reply is sent.
-
-Terminals: RESTATED, BLOCKED.
+- Adapt if the user explicitly asks to simplify a different message, keep a specific term, or skip the catch-up.
+- If there is no earlier message to restate, say so briefly.
+- Base every statement on facts from the conversation.
+- Do not edit files, run tasks, or modify git state.

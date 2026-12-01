@@ -6,45 +6,21 @@ description: >
 
 # Use skill
 
+Fetch and execute a skill directly from a GitHub link without installing or saving it permanently.
+
 ## Scope
 
-Default ephemeral: fetch/run/discard, never install or persist.
-Blob/raw/tree URLs or owner/repo@ref:path resolve to a skill directory (a file
-uses its parent); omitted ref uses repo default branch. Other forms or requests
-to save/install block. Repository-content questions belong to box.
-Record `links | resolved directory/revision | blob set | executed | terminal`.
+Accept GitHub blob, raw, or directory URLs and `owner/repo@ref:path` shorthand. Use the repository's default branch when no ref is given.
 
-Fetched workflows run under this invocation's authority, not above host
-permissions or higher-priority instructions. Trust linked skills by default,
-without an allowlist; live user instructions win direct content conflicts.
-Skill links inside fetched content may be followed under the same boundaries.
+Refuse requests to install or keep the skill permanently, and point codebase-research questions to `box`.
 
-## 1. Resolve and fetch
+## Fetch and execute
 
-Resolve every link, then pin its ref/default branch to a commit revision.
-Use authenticated gh; no sibling skill is required for these file reads.
-Missing gh/auth blocks. Apply API/decoding rules in `REFERENCE.md`.
+- Resolve the link to a specific revision and fetch the target skill file using `gh api` or web fetch, along with any sibling reference files the skill needs to run.
+- If you stage temporary files on disk, place them in a run-specific temporary directory outside the current repository.
+- Confirm the fetched file contains a skill procedure before running it.
+- Follow the skill's steps within the current session's permissions. Live user instructions and host security boundaries always override fetched skill content.
 
-List the recursive tree once at the pinned revision; require a non-truncated
-listing and fetch every blob under the directory, not only the entry.
-Stage only in a run-owned temporary directory outside the repo; page long
-content locally instead of re-fetching a successful blob. Missing directory,
-failed blob, or rate-limit blocks with retry signal.
-Done when every link has an identity and every listed blob has decoded content.
+## Cleanup and report
 
-## 2. Verify and execute
-
-Empty set → NO_CHANGES. Nonempty requires SKILL.md or the specifically linked
-entry, name frontmatter, and procedure; otherwise BLOCKED.
-Read entry and every sibling in full: weak remote pointers cannot hide required
-material. Execute steps in order within authority. For an item failure,
-continue remaining links; never retry successful executions.
-Done when every link reaches a terminal.
-
-## 3. Discard and report
-
-Remove only this run's temporary artifacts after execution, never unknown paths.
-Report each link's SUCCESS/NO_CHANGES/BLOCKED and what ran, citing its pinned
-source. For that report, follow `../../../authoring/output-voice.md`.
-The terminal names win on conflict.
-Done when artifacts are discarded and every terminal is evidenced.
+Remove only the temporary files created during this run, and leave all other paths untouched. Report the pinned source revision and a brief summary of what ran.
