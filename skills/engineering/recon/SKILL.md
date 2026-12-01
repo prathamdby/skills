@@ -12,7 +12,7 @@ Maintain a concise, cited map of the current repository outside the repo tree, o
 
 Store maps in `~/.recon/` so they survive skill updates and stay out of the target repository. Name each file `<label>-<hash8>.md`, where `hash8` is the first 8 hex characters of the SHA-256 hash of the resolved Git common directory. Use the parent directory basename as `label` when the common directory is `.git`, or its own basename otherwise.
 
-Keep YAML frontmatter with `repo` set to the primary checkout path, `head` set to the full commit SHA, and `updated` set to an ISO timestamp. Verify that a saved file's `repo` belongs to the current repository before trusting it.
+If no shared-key file exists, also check legacy filenames hashed from the current checkout root and the primary checkout root. Keep YAML frontmatter with `repo` set to the primary checkout path, `head` set to the full commit SHA, and `updated` set to an ISO timestamp. Verify that any candidate file's `repo` belongs to the current repository before trusting it, and write new snapshots under the shared key.
 
 ## Reading a saved map
 
