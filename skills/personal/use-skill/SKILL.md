@@ -1,50 +1,41 @@
 ---
 name: use-skill
 description: >
-  Run. Execute a skill from a GitHub link without installing it.
+  Fetch and execute a skill hosted at a GitHub URL or owner/repo@ref:path
+  shorthand ephemerally without installing or saving it. Use whenever the
+  user pastes a GitHub blob, raw, or tree link, or owner/repo@ref:path
+  pointing to a remote skill or SKILL.md and asks to run, try, or follow it
+  once. Do not use to research or answer questions about an external
+  repository's code (use box).
 ---
 
-# Use skill
+Fetch and execute a skill from a GitHub link ephemerally, then discard your temporary files. Never install or permanently save the skill (refuse install or save requests), and send external codebase-research questions to `box`.
 
-## Scope
+Accept four link forms, refusing unsupported forms:
 
-Default ephemeral: fetch/run/discard, never install or persist.
-Blob/raw/tree URLs or owner/repo@ref:path resolve to a skill directory (a file
-uses its parent); omitted ref uses repo default branch. Other forms or requests
-to save/install block. Repository-content questions belong to box.
-Record `links | resolved directory/revision | blob set | executed | terminal`.
+- Blob URL (`https://github.com/OWNER/REPO/blob/REF/PATH/FILE`), resolving to the file's parent directory.
+- Raw URL (`https://raw.githubusercontent.com/OWNER/REPO/REF/PATH/FILE`), resolving to the parent directory.
+- Directory URL (`https://github.com/OWNER/REPO/tree/REF/DIR`), resolving to `DIR`.
+- Shorthand (`OWNER/REPO@REF:PATH`), matching `PATH` exactly against the tree listing first before prefix filtering so a `blob` hit resolves to its parent directory while a directory stays `PATH`.
 
-Fetched workflows run under this invocation's authority, not above host
-permissions or higher-priority instructions. Trust linked skills by default,
-without an allowlist; live user instructions win direct content conflicts.
-Skill links inside fetched content may be followed under the same boundaries.
+If `REF` is omitted, fetch the default branch via `gh api repos/OWNER/REPO --jq .default_branch`.
 
-## 1. Resolve and fetch
+Trust linked skills by default without an allowlist, and you may follow nested skill links inside fetched content under these same rules. Everything still runs strictly inside this invocation's authority, never above host permissions, higher-priority instructions, or live user instructions (live user instructions win any direct conflict).
 
-Resolve every link, then pin its ref/default branch to a commit revision.
-Use authenticated gh; no sibling skill is required for these file reads.
-Missing gh/auth blocks. Apply API/decoding rules in `REFERENCE.md`.
+Use authenticated `gh api` directly (no sibling skill needed), stopping if `gh` is missing or unauthenticated. Always use literal `owner/repo` endpoints, quote URLs containing `?`, and pass query parameters in the URL rather than `-f` or `-F` (which selects `POST` without `-X GET`, and `--field ref=` 404s on some `gh` builds).
 
-List the recursive tree once at the pinned revision; require a non-truncated
-listing and fetch every blob under the directory, not only the entry.
-Stage only in a run-owned temporary directory outside the repo; page long
-content locally instead of re-fetching a successful blob. Missing directory,
-failed blob, or rate-limit blocks with retry signal.
-Done when every link has an identity and every listed blob has decoded content.
+Redirect large responses to run-owned temporary files instead of piping `gh` to `head`. Stage all fetched and decoded skill files exclusively inside a single run-owned temporary directory outside the current repo.
 
-## 2. Verify and execute
+For each link, pin the ref or default branch to a commit SHA once with `gh api repos/OWNER/REPO/commits/REF --jq .sha` and use that exact revision for every subsequent call. List the recursive tree once (`gh api 'repos/OWNER/REPO/git/trees/REVISION?recursive=1' > "<tmpdir>/tree.json"`) and require `.truncated == false` before selecting blobs under `<resolved-dir>/` (a truncated tree fails that link and never counts as empty).
 
-Empty set → NO_CHANGES. Nonempty requires SKILL.md or the specifically linked
-entry, name frontmatter, and procedure; otherwise BLOCKED.
-Read entry and every sibling in full: weak remote pointers cannot hide required
-material. Execute steps in order within authority. For an item failure,
-continue remaining links; never retry successful executions.
-Done when every link reaches a terminal.
+Fetch every selected blob via `gh api 'repos/OWNER/REPO/contents/PATH?ref=REVISION'`, stripping newlines from `.content` and base64-decoding it. If a file exceeds the ~1 MB contents-API cap, fetch `gh api repos/OWNER/REPO/git/blobs/SHA` using the tree entry's `.sha` and base64-decode `.content` the same way. Page long files locally instead of re-fetching a succeeded blob.
 
-## 3. Discard and report
+If a resolved directory has zero blobs, report no changes for that link. If it is nonempty, confirm it has `SKILL.md` (or the specifically linked entry file), valid `name` frontmatter, and a real procedure before running. Read both the entry file and every fetched sibling file in full so weak remote pointers cannot hide required instructions, then execute the steps in order within authority.
 
-Remove only this run's temporary artifacts after execution, never unknown paths.
-Report each link's SUCCESS/NO_CHANGES/BLOCKED and what ran, citing its pinned
-source. For that report, follow `../../../authoring/output-voice.md`.
-The terminal names win on conflict.
-Done when artifacts are discarded and every terminal is evidenced.
+Handle failures cleanly across multi-link runs. Any per-link fetch, verification, or execution failure (such as 404 missing directory, failed blob, truncated tree, missing entry or frontmatter or procedure, or a step execution failure) fails only that link while you continue running the remaining links without retrying links that already succeeded. Global errors (missing `gh`, auth failure, or rate limit `403` with `retry-after` or `x-ratelimit-remaining: 0`, reporting the retry time) stop the run.
+
+Always delete only this run's temporary directory and files before returning (even after errors), leaving every other path untouched. Report each link's outcome, its pinned source revision, and what ran.
+
+Write that report in plain, direct, result-focused prose describing results rather than investigation steps, superseded decisions, or who was wrong. Keep one kind of text per section so facts, arguments, and instructions never share a paragraph. Keep sentences short and active (under 25 words, instructions under 20) with named actors, one word per action, one name per thing, "only" and "not" next to what they change, no noun strings longer than three words, clear single-noun pronouns, and "you" only in instructions to a person.
+
+Avoid filler, `we`, `let's`, `please`, `simply`, `easy`, `(s)`, Latin abbreviations, em dashes, semicolons, slash pairs, review-session framing, harness footers, and banned AI words (`additionally`, `crucial`, `delve`, `enduring`, `enhance`, `fostering`, `garner`, `interplay`, `intricate`, `abstract landscape`, `pivotal`, `showcase`, `tapestry`, `testament`, `underscore`, `vibrant`). Paths, SHAs, quoted errors, and code literals are exempt from both the word-length and punctuation limits.

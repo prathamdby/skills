@@ -1,68 +1,39 @@
 ---
 name: recon
 description: >
-  Map. Read a saved repository map; create one; refresh one.
+  Read a saved architectural map of the current repository untouched, or
+  build and refresh an evidence-backed codebase map (layout, entry points,
+  modules, data flows, commands, gotchas) stored outside the repo. Use
+  whenever orienting to the current codebase, asking how this repo is
+  structured, or reading or updating saved repo memory. Do not use to inspect
+  external third-party repositories (use box) or write an implementation plan
+  (use autoplan).
 ---
 
-# Recon
+Maintain a concise, evidence-backed map of the current repository outside the repo tree, or return the saved map untouched. Remember this is a map, not a file inventory or git history.
 
-## Route and memory
+Default to patching an existing map for committed changes, or mapping cold if none exists. If I say "read the existing report" or "show the saved map", select read mode and never refresh, rebuild, edit files, create directories, or inspect source code to refresh claims. If I say "refresh", "rebuild", or "from scratch", rebuild from cold. A named area sets the focus. Stop on conflicting read and rebuild or rebuild and patch wording.
 
-Default: patch existing memory, otherwise map cold. "Read the existing report"
-or "show the saved map" selects **read**, never refresh or rebuild. "Refresh",
-"rebuild", or "from scratch" selects rebuild. A named area is the focus.
-Conflicting read/rebuild or rebuild/patch wording is `BLOCKED`.
+Store maps under `~/.recon/` expanded to an absolute path, outside both the target repo and the skill directory so snapshots survive skill updates. Name the shared-checkout file `<label>-<hash8>.md`, taking the first 8 hex characters of the SHA-256 hash of the resolved real absolute Git common directory. Set `label` to its parent's basename when the common directory is `.git`, otherwise its own basename.
 
-Expand `~/.recon/` to the absolute memory root, outside the target repo.
-Store snapshots, ledgers, and sibling temporary files there so they survive
-skill updates; keep runtime artifacts out of the skill directory.
-Resolve repo root, HEAD, dirty paths, and the real absolute Git common directory.
-A shared-checkout key is
-`<label>-<hash8>.md`: hash the common directory with SHA-256; take eight digits.
-Label is its parent's basename for `.git`, otherwise its own basename.
+Try that shared key first, then check legacy filenames hashing the current checkout root and the primary checkout root from `git worktree list --porcelain`. For every candidate file (and any explicit report path I give you), verify its YAML frontmatter `repo` resolves to this exact same Git common directory. A matching commit SHA alone never proves repository identity, and unverifiable identity stops the run.
 
-Try that key first, then legacy keys hashing the current root and the primary
-checkout root from `git worktree list --porcelain`. For each candidate, verify
-frontmatter `repo` resolves to this same common directory. A matching SHA alone
-does not establish repository identity. Unverifiable identity is `BLOCKED`.
-Prefer the shared key; multiple legacy candidates with different heads require
-an explicit path. A supplied report path must pass the same identity check.
+Prefer the shared key when found. If multiple verified legacy candidates have different heads, stop and ask for an explicit path. On map writes, you may reuse verified legacy memory as input, always writing the new snapshot to the shared key while leaving legacy files untouched.
 
-Frontmatter: `repo` (primary checkout root), full commit `head`, ISO `updated`.
-Sections: Layout, Entry points, Modules, Data flows, Commands, Conventions,
-Gotchas, Evidence. Every claim cites evidence; at most ten bullets per section
-and 200 lines total. Validate, write a sibling `.tmp`, then rename atomically.
+In read mode, open only existing memory without creating any directory or modifying any file. Return the saved map along with its snapshot path, update date, stored head compared to current `HEAD` (disclosing stale or unresolvable metadata without repairing it or reading source), coverage, and any dirty working-tree paths. If no saved map exists, say so and name every path you searched.
 
-## 1. Locate
+When building, rebuilding, or patching a map, write YAML frontmatter with `repo` (primary checkout root), full commit `head` (always a real commit equal to current `HEAD` on writes), and ISO `updated`. Follow it with these exact eight sections: `Layout`, `Entry points`, `Modules`, `Data flows`, `Commands`, `Conventions`, `Gotchas`, and `Evidence`.
 
-Record `route | memory | stored head | HEAD | dirty | current | pending | terminal`.
-For **read**, open only existing memory: create no directory, ledger, or snapshot.
-For map/rebuild, persist the ledger at `<memory>.ledger` through atomic rename
-after each item; delete it on success. Done when route and candidates are fixed.
+Every claim must cite evidence, empty sections must say `None found`, and the file must stay within 10 bullets per section and 200 lines total. Merge duplicates, verify every committed changed path is reflected and limits hold, write a sibling `.tmp` file, and rename it atomically over the shared key.
 
-## 2. Read or map
+On a cold build or rebuild, explore breadth first across manifests, layout, entry points, dependency boundaries, commands, and conventions. Read at most three representative anchor files for up to 30 workspace-manifest modules, going deeper only for a named focus, and use non-overlapping read-only subagents when available.
 
-**Read:** return the saved map with snapshot path/date/head, coverage, and dirty
-overlay. Compare stored head to HEAD; disclose stale or unresolvable metadata,
-but do not repair it or inspect source to refresh claims. No report →
-`NO_REPORT`, naming searched paths. Done with `READ` when the saved map and
-limitations are presented and no file changed.
+When patching an existing map, read the saved map before source and confirm its stored `head` resolves to a real commit (otherwise go cold). Check committed name-status changes from stored `head` to `HEAD`, falling back to a full rebuild if more than 200 files changed or changes exceed 25% of tracked files.
 
-**Map:** use `references/mapping.md` for cold/rebuild exploration or committed
-warm drift. A missing/unresolvable head takes the cold path. Reuse verified
-legacy memory, but write new snapshots to the shared key; leave legacy files
-untouched. Done when every section has evidence or `None found`, limits hold,
-and the stored head equals current HEAD.
+Otherwise inspect committed `HEAD` blobs (never dirty working-tree files) for changed paths and claims citing them. Follow renames to rewrite citations, remove deleted citations, inspect one-hop importers whenever a package root, manifest, or exported entry changes, and revalidate or drop affected claims. For a named focus, reread that subtree within the cold-path cap. If a map or rebuild run is interrupted, recompute `HEAD` and changed paths and restart any affected work before resuming.
 
-## 3. Resume and report
+Write both the saved map and the thread report in plain, direct, result-focused prose describing results rather than investigation steps, superseded decisions, or who was wrong. Keep one kind of text per section so facts, arguments, and instructions never share a paragraph. Keep sentences short and active (under 25 words, instructions under 20) with named actors, one word per action, one name per thing, "only" and "not" next to what they change, no noun strings longer than three words, clear single-noun pronouns, and "you" only in instructions to a person.
 
-After interruption, recompute HEAD and changed paths; restart affected work
-when the ledger differs. Resume the first pending item. Present the map in
-thread, labeling sections rebuilt, patched, or representative-only; cite its
-path, focus, drift, unverified areas, and dirty overlay. For that thread
-report, follow `../../../authoring/output-voice.md`. The section list, the
-ten-bullet cap, and the 200-line cap win on conflict. Warm maps end with
-`Drift since last recon`. Done when each claim's coverage is disclosed.
+Avoid filler, `we`, `let's`, `please`, `simply`, `easy`, `(s)`, Latin abbreviations, em dashes, semicolons, slash pairs, review-session framing, harness footers, and banned AI words (`additionally`, `crucial`, `delve`, `enduring`, `enhance`, `fostering`, `garner`, `interplay`, `intricate`, `abstract landscape`, `pivotal`, `showcase`, `tapestry`, `testament`, `underscore`, `vibrant`). Paths, SHAs, quoted errors, and code literals are exempt from both the word-length and punctuation limits.
 
-Terminals: `READ`, `NO_REPORT`, `SUCCESS`, `BLOCKED`. Stored `head` always
-names a real commit on writes. Memory is a map, not an inventory or history.
+The eight section names, the 10-bullet cap, and the 200-line cap win on conflict. Present the map in the thread labeling sections rebuilt, patched, or representative-only, cite snapshot path, focus, drift, unverified areas, and dirty overlay, and end warm maps with `Drift since last recon`.
