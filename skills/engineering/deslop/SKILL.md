@@ -1,53 +1,37 @@
 ---
 name: deslop
 description: >
-  Deslop. Remove slop from a diff and leave the behavior unchanged.
+  Clean up and simplify a git diff (staged, unstaged, or branch) without
+  changing behavior, removing redundant comments, unnecessary guards, dead
+  abstractions, and foreign style while preserving staging boundaries. Use
+  whenever the user asks to deslop, tidy, polish, or trim complexity from
+  their diff before committing or opening a PR. Never creates commits (use
+  commit) or critiques architecture requirements (use peer-review).
 ---
 
-# Deslop
+Remove unnecessary complexity and clutter from a git diff while keeping behavior identical. Never create commits or expand beyond the selected scope.
 
-## Scope
+Default to staged changes (`git diff --cached`). If I ask for unstaged or worktree changes, use `git diff`. If I say against or since `<branch>`, use the committed triple-dot diff `git diff <branch>...HEAD`. Stop on conflicting scopes, a missing base branch, or ambiguous wording. If the selected scope is empty, stop and tell me where other changes sit without switching scopes on your own.
 
-Default staged (`git diff --cached`). Unstaged/worktree → git diff;
-against/since <branch> → committed triple-dot diff. Conflicting scopes,
-missing base, or ambiguous values block. An empty scope never switches.
+Protect staging boundaries before editing anything. If any staged target file also has pre-existing unstaged hunks, stop the whole run instead of mixing layers. For a committed-base scope (`<branch>...HEAD`), stop if any target file has staged or unstaged work. If an interrupted run resumes after files changed, recheck the modified files, restart any changed hunks, and keep prior results only for unchanged hunks.
 
-## 1. Lock
+Read every changed file in the diff plus up to two norm-setting neighbor files in the same directory per module so every cleanup matches local practice. Inspect every hunk against all six slop categories:
 
-Capture status, selected diff, sorted paths, original index, and SHA-256 of
-scope name plus complete diff. Record
-`scope/hash | file | checked hunks | kept instances | verification | terminal`.
-Empty → NO_CHANGES, naming other layers without touching them. Staged targets
-with unstaged hunks block the whole run; committed-base targets with staged/
-unstaged work also block. Done when editable bytes and staging boundaries are fixed.
+- **Commentary noise:** comments or doc blocks that restate code, generated headings, boilerplate, a voice absent from nearby files, commented-out code, and stale explanations.
+- **Trust and type noise:** guards, validation, or normalization already guaranteed by callers or types, try-catch blocks that swallow errors or conflict with local error propagation, and `any`, ignores, assertions, or conversion chains used to silence the type system instead of modeling the value.
+- **Foreign dialect:** naming, imports, libraries, error handling, function style, design patterns, or architecture that conflict with the same module, plus unrelated formatting churn.
+- **Needless indirection:** single-use wrappers, interfaces, factories, helpers, or pass-through layers, config for one fixed use, and dependency injection, reflection, decorators, queues, or pools where the module uses direct calls.
+- **Mechanical bloat:** one-use variables that add no meaning, repeated computation, duplicate state, redundant branches, dead code, and multi-step ceremony around a direct local operation.
+- **Obscured control flow:** deep nesting that a local early return flattens, nested ternaries or dense booleans, clever one-liners, manual collection building, and extractions that make debugging harder.
 
-## 2. Classify
+Assign one primary category per instance, adding a secondary category only when it requires a separate edit. Drop any candidate edit unless you are certain of all five positive checks: you can state the existing behavior and prove it stays identical, adjacent code establishes the replacement as local practice, the edit preserves timing, errors, side effects, API shape, and data validation, the shorter form stays easier to read and debug, and every changed line stays inside the selected diff's purpose.
 
-Read every changed file and at most two same-directory norm-setting neighbors
-per module. Apply all six categories in `REFERENCE.md` to every hunk.
-Record path/lines, primary category, local evidence, smallest atomic edit;
-secondary only for another edit. Update sorted-file progress after each file.
-On resume rehash; restart changed current work and retain completed entries
-only for unchanged hunks. Done when every hunk has six-category coverage;
-no instances → CLEAN.
+Also keep any named helper or abstraction that explains domain intent or supports more than one real use (drop any edit that removes it, or if uncertain). Prefer explicit code over compact code, never combine unrelated concerns to save lines, and never remove a safety check just because it is verbose unless types, verified callers, or an existing test prove the same contract (a comment or assumption is not proof).
 
-## 3. Edit
+Apply the smallest locally established form for each kept instance, preserving logic, timing, errors, side effects, validation, API, and useful abstractions. Never stage anything for unstaged or committed-base scopes. For staged scope, restage only the edited targets already confirmed free of pre-existing unstaged hunks, leaving the rest of the index untouched. If there are no slop instances, just say the diff is clean.
 
-Apply all reference guardrails; drop uncertain instances. Use the smallest
-locally established form, preserving logic, timing, errors, side effects,
-validation, API, and useful abstraction.
-Unstaged/base never stage. Staged stages only edited targets proven to have
-had no pre-existing unstaged work. Done when each kept instance is gone and
-the original index is preserved except authorized staged-target updates.
+After editing, recheck the selected diff and `git status` to confirm no new slop crept in and out-of-scope layers stayed untouched. Any executable, type, control-flow, error-handling, validation, or API edit requires running the narrowest covering test (stop if required tests are missing or fail). Pure docs, comments, or whitespace edits can rely on diff audit alone.
 
-## 4. Verify
+Report the scope, files cleaned, category counts, staging preservation, diff audit, and test results in plain, direct prose describing results rather than investigation steps, superseded decisions, or who was wrong. Keep one kind of text per section so facts, arguments, and instructions never share a paragraph. Use active voice with named actors, one word per action, one name per thing, and "you" only in instructions to a person.
 
-Recheck selected diff/status, no new slop or moved out-of-scope layers.
-Executable/type/control/error/validation/API edits require the narrowest
-covering test; missing/failing required tests block. Docs/comments/whitespace
-may use diff audit alone. Report scope, files, category counts, staging
-preservation, audit, tests. For that report, follow
-`../../../authoring/output-voice.md`. Category counts and the staging report
-fields win on conflict. Done when each edit and staging invariant is proved.
-
-Terminals: SUCCESS, CLEAN, NO_CHANGES, BLOCKED. No commits or scope expansion.
+Keep instructions under 20 words and other sentences under 25 words. Place "only" and "not" next to the word they change, break noun strings longer than three words, and make every "it", "this", and "they" point at one noun. Avoid filler, review-session framing, harness footers, `we`, `let's`, `please`, `simply`, `easy`, `(s)`, Latin abbreviations, em dashes, semicolons, slash pairs, and banned AI words (`additionally`, `crucial`, `delve`, `enduring`, `enhance`, `fostering`, `garner`, `interplay`, `intricate`, `abstract landscape`, `pivotal`, `showcase`, `tapestry`, `testament`, `underscore`, `vibrant`). Paths, SHAs, quoted errors, and code literals are exempt from both the word-length and punctuation limits. Category counts and the staging report fields win on conflict.

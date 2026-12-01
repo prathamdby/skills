@@ -1,70 +1,41 @@
 ---
 name: make-pr
 description: >
-  Publish. Open a pull request for commits that already exist, or update that pull request.
+  Push already-committed branch work and create a new GitHub pull request
+  (or draft PR) or update an existing open PR's title and diff-grounded
+  description. Use whenever the user asks to open, publish, submit, or update
+  a PR, put a branch up for review, or refresh PR copy, instead of running
+  raw gh pr create directly. Never creates commits (use commit), inspects PR
+  discussions or CI logs (use gh), or fixes review feedback and failing
+  checks (use fix-pr).
 ---
 
-# Make PR
+Push committed branch work and open a pull request, or update the existing open pull request on this branch. Never create commits, force push, reopen closed pull requests, or run builds or tests from this skill.
 
-## Options
+Default to base branch `main`, no ticket prefix or issue link, an imperative sentence-case title, and non-draft creation. If I say "target `<branch>`", use that base, and if I say "draft PR", create as draft. When updating an existing open PR, preserve its draft state, reviewers, labels, assignees, and projects untouched. Only an explicit draft conversion request authorizes changing draft state.
 
-Default: base main, no ticket/issue, imperative sentence-case title, non-draft
-creation. "Target <branch>" selects base; "draft PR" selects draft creation.
-Updates preserve existing draft state unless the user explicitly requests
-conversion. "Ticket <id>" / "prefix [<id>]" supplies only that exact prefix.
-"Issue N" / "fixes #N" / "closes #N" authorizes one `Closes #N` per issue.
-Issue URLs yield N only from `/issues/N`; pull URLs do not. Bare #N, missing
-values, or conflicting options block. Infer no ticket/issue from other context.
-"Conventional title" loads formatting and rejection rules in
-`../commit/REFERENCE.md`; verify that dependency exists first.
+If I supply a ticket (`ticket <id>` or `prefix [<id>]`), add only that exact prefix (exempt from the title length limit and ticket-rejection rule, not proof of ticket claims). If I explicitly name an issue (`issue N`, `fixes #N`, `closes #N`, or a GitHub `/issues/N` URL), add one `Closes #N` per issue. Pull URLs (`/pull/N`) and bare `#N` do not count, so stop on bare `#N`, missing values, or conflicting options, and never infer a ticket or issue from branch names, commits, or chat. If I ask for a conventional title, verify and read `../commit/SKILL.md` first (if it is missing, report the missing path and stop) and apply its 50-character Conventional format and rejection rules.
 
-## 1. Preflight
+Before drafting, fetch the configured push remote (or `origin`) and check branch state and open PRs (ignore closed PRs). Stop if `HEAD` is detached, the target branch equals the current branch, the target branch does not exist, fetch fails, the local branch is behind or diverged from upstream, there are uncommitted or untracked files, several open PRs exist on the branch, or the existing open PR targets a different base. Read only `git diff <target>...HEAD`. If it is empty, stop and tell me there are no changes to publish.
 
-Resolve branch, target, status, upstream, and open PR. Use configured push
-remote or origin; fetch before comparison. Block on detached HEAD, target
-equal to current branch, missing target, fetch failure, behind/diverged
-upstream, dirty/untracked files, several open PRs, or a different existing base.
-Ignore closed PRs. Record
-`branch/base | remote | diff hash | PR | draft | title/body/depth | mutation | terminal`.
-Done when clean branch, fixed base, and create/update are known.
+Size the description from that diff using the first match: `deep` if changed files > 12, churn (additions + deletions) > 400, or distinct top-level path areas >= 4 with files >= 8, `shallow` if files <= 3 and churn <= 80, and `standard` otherwise. Write the default title in imperative sentence case, at most 60 characters, with no type prefix or trailing period. Trace every title phrase, body line, caption, and view label strictly to hunks in the diff (only explicit `Closes #N` footers and exact user-pasted link URLs are exempt).
 
-## 2. Draft from the locked diff
+Use this exact body structure with no other level-two headings:
 
-Read and hash only `git diff <target>...HEAD`; empty → `NO_CHANGES`.
-Default title is imperative sentence case, at most 60 characters, no type or
-period. Conventional keeps commit's 50-character limit. An explicit ticket
-prefix is exempt from length and ticket rejection, not proof of ticket claims.
+1. Optional link header only for URLs I pasted in this request: exact URLs with labels from me or the host joined by ` | ` (links prove no motives).
+2. `## Why the change`: one sentence describing the observable change the diff proves, never a product motive or conversation claim.
+3. `## Special things to note`: 1 to 3 proved hazard bullets (breaks, migrations, constraints, deliberate omissions, surprising shapes, or explicit user wording), or `- None.`.
+4. `## Change outline`: optional short captions beside fenced views clustered into themes, not commits. Whenever a theme benefits from a view, read `references/views.md` to choose the view and follow its fence and caption rules.
+5. One blank line followed by `Closes #N` for each explicitly authorized issue, with no heading.
 
-For a nonempty diff, apply body, depth, and style rules in `REFERENCE.md`.
-Use `references/views.md` only for a theme needing a fenced view.
-Trace every title phrase, body line, caption, and visual label to hunks;
-only explicitly authorized Closes footers are exempt.
-Done when format, depth, exact issue set, and clean-room trace pass.
+Omit tests, rollout steps, unproved motives, ticket claims, and harness footers. Keep the title imperative with no actor and the body and final report plain, impersonal, and result-focused (describe the result, not the investigation, superseded decisions, or who was wrong). Keep one kind of text per section (never mix facts, arguments, and instructions in one paragraph), use one word per action and one name per thing, place "only" and "not" next to what they change, break noun strings longer than three words, and make every "it", "this", or "they" point to one clear noun.
 
-## 3. Publish
+Write short active sentences with a named actor (under 25 words, instructions under 20, one idea each), sentence-case headings, American spelling, serial commas, straight quotes, and technical literals in code. Use periods or commas instead of em dashes, en dashes, semicolons, `(s)`, Latin abbreviations, slash pairs, or parenthetical substitutes, and use colons only before lists or examples. Paths, SHAs, quoted errors, and code literals are exempt from both the word-length and punctuation limits, and the 60-character and 50-character title caps win on conflict.
 
-Recheck status and diff hash; movement returns to Preflight. Push missing/ahead
-upstream normally, never force; fetch and require upstream equals local HEAD.
-Create with explicit base/head and requested draft state, or update copy
-while preserving draft, reviewers, labels, assignees, and projects. Only an
-explicit draft conversion authorizes changing that state.
-Record each successful mutation; on interruption re-preflight instead of
-repeating a successful push/create. Register the URL with the host's PR-link
-tool when available, including existing PRs when work starts.
-Done when a PR URL or captured mutation error exists.
+Avoid addressing the reader as "you" in the PR title or body (use "you" only in an instruction to a person), and ban filler, review-session framing, `we`, `let's`, `please`, `simply`, `easy`, `quickly`, slang, `tl;dr`, exclamations, decorative bold or emojis, contrast templates ("not just X, but Y"), forced three-item lists, marketing copy, inflated copulas (`serves as`, `stands as`, `boasts`, `features`), and banned AI words (`additionally`, `crucial`, `delve`, `enduring`, `enhance`, `fostering`, `garner`, `interplay`, `intricate`, `abstract landscape`, `pivotal`, `showcase`, `tapestry`, `testament`, `underscore`, `vibrant`). Prefer `use`, `help`, `many`, and `if` over `utilize`, `facilitate`, `numerous`, and `in the event that`, and keep real uncertainty honest.
 
-## 4. Read back
+Recheck that the working tree is still clean and the diff has not moved right before publishing. If the working tree is dirty or the diff changed, return to preflight and re-draft before publishing. Push normally if upstream is missing or the local branch is ahead of upstream, fetch, and confirm upstream equals local `HEAD`. Create the PR with explicit base and head branches and the requested draft state, or update the existing open PR (if interrupted, re-preflight so you never repeat a push or create), and register the PR URL with the host's PR-link tool when available (including existing PRs when work starts). Stop on any auth, rate-limit, fetch, push, or platform error.
 
-Verify URL, base/head, title/body, draft, and preserved fields against the
-ledger. A partial API result or non-body mismatch permits one mutation retry
-after read-back, then `BLOCKED` with field differences. For an appended body
-or footer, apply `references/body-hygiene.md`.
-Confirm the three body headings, one-sentence Why, Special bounds, and exact
-Closes set. Auth/rate-limit/fetch/push/platform errors block.
-Report create/update, push, URL, depth, body strip, and trace only after match.
-For that thread report, follow `../../../authoring/output-voice.md`.
-Headings and the hunk trace stay in `REFERENCE.md`.
-Done when remote state and ledger agree.
+Read back the remote PR to verify URL, base and head branches, title, body, draft state, preserved metadata, the three headings, the one-sentence Why, Special bounds (1 to 3 bullets or `- None.`), and the exact `Closes #N` set. Allow one mutation retry on a partial API or non-body mismatch, then stop with exact field differences. For body read-back, normalize only a single trailing newline. If anything else differs (such as appended identity trailers, `Made with ...`, product marketing, or trailing blocks), update only the body once to your exact text (keeping user-pasted link headers) and read it back again, stopping with leftover lines if differences remain.
 
-Terminals: `SUCCESS`, `NO_CHANGES`, `BLOCKED`. No commits, force pushes,
-reopening closed PRs, builds, or tests in this leaf.
+Report whether the PR was created or updated, push status, PR URL, depth, whether body cleanup ran, and that the diff trace matched only after read-back agrees.

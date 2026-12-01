@@ -1,56 +1,38 @@
 ---
 name: prath-mode
-description: Routes one goal to one skill or one delivery chain.
+description: >
+  Route a goal to the right skill or multi-step delivery chain (plan, review,
+  clean up a diff, commit, open or fix a PR, research a repo, or hand off a
+  session).
 disable-model-invocation: true
 ---
 
-# Prath mode
+Route my goal to the right single skill or multi-step workflow. Each leaf skill owns its own options, procedures, and boundaries, so always read each selected leaf in full before running it. Your job here is only picking the route and holding the step order.
 
-Leaves own invocation, options, procedures, and terminals. Read the selected
-leaf; playbooks own predetermined order, not copies of leaf behavior.
+| Goal | Skill |
+| --- | --- |
+| Plan a repository change without asking | `../autoplan/SKILL.md` |
+| Review a plan, design, implementation, or proposed change | `../peer-review/SKILL.md` |
+| Simplify a git diff without changing behavior | `../deslop/SKILL.md` |
+| Commit scoped git changes only (no PR) | `../commit/SKILL.md` |
+| Push and open or update a pull request for already-committed work | `../make-pr/SKILL.md` |
+| Address pull request feedback and failing CI | `../fix-pr/SKILL.md` |
+| Inspect pull requests, discussions, or CI, or post a reply | `../gh/SKILL.md` |
+| Read, create, or refresh a repository map | `../recon/SKILL.md` |
+| Clone, update, or search an external repository | `../box/SKILL.md` |
+| Save or resume session context | `../handoff/SKILL.md` |
+| Run a skill from a GitHub link without installing it | `../../personal/use-skill/SKILL.md` |
+| Restate the last message in plain language with catch-up | `../../personal/restate/SKILL.md` |
 
-## Matchers
+Two multi-step workflows combine leaves in fixed order:
 
-- `autoplan`: autonomous plan, `playbooks/autoplan.md`
-- `review-plan`: proposal review, `playbooks/review-plan.md`
-- `deslop`: diff cleanup, `playbooks/deslop.md`
-- `commit`: commit only, `playbooks/commit.md`
-- `open-pr`: publish/update PR, `playbooks/open-pr.md`
-- `finish-pr`: feedback fixes, `playbooks/finish-pr.md`
-- `inspect-pr`: PR/CI inspection or reply, `playbooks/inspect-pr.md`
-- `understand-repo`: map/read saved map, `playbooks/understand-repo.md`
-- `research-external`: local external source, `playbooks/research-external.md`
-- `session`: handoff/resume, `playbooks/session.md`
-- `use-skill`: remote skill execution, `playbooks/use-skill.md`
-- `restate`: plain restatement and catch-up, `playbooks/restate.md`
-- `ship`: implement/deslop/commit/PR, `playbooks/ship.md`
-- `save-work`: optional cleanup/commit, `playbooks/save-work.md`
+- **Save work** (when I ask to save current work): optionally run `../deslop/SKILL.md` when the diff needs cleanup (skip with a brief reason when not needed), then run `../commit/SKILL.md`.
+- **Ship planned work** (when I ask to ship planned work): finish the planned implementation yourself and verify it with relevant tests (recording diff and test evidence), then run `../deslop/SKILL.md`, `../commit/SKILL.md`, and `../make-pr/SKILL.md` in that order, requiring a clean working tree before `make-pr`.
 
-An immediate action outranks a chain. Review does not prepend to ship.
-Inspection/reply stays inspect-pr; fixing feedback selects finish-pr.
-Neither inspect-pr nor gh escalates into fix-pr; fix-pr owns its gh call.
-Deslop is required in ship, optional in save-work; resolve mixed index/worktree
-paths before it. Parent owns implementation.
+A direct single-skill request outranks a multi-step workflow. Never prepend a review step to Ship planned work unless I ask for one.
 
-## 1. Match and verify
+Keep pull request inspection and replies without code changes in `gh`. Only pick `fix-pr` when actually fixing feedback or failing CI, and never let `gh` escalate into `fix-pr` (`fix-pr` owns its own `gh` call). `deslop` is required in Ship planned work and optional in Save work, and you should resolve mixed staged and unstaged paths before running it.
 
-Record route | owner | completed | diff/tests | terminal.
-Open one playbook and copy its steps into todos verbatim. Two matching actions/
-chains → one clarification; no match → one outcome question.
-From playbooks resolve leaves as `../../<name>/SKILL.md` or
-`../../../personal/<name>/SKILL.md`; check all before starting and each again
-before its turn. Missing → name paths, stop, offer
-`npx skills@latest add prathamdby/skills`.
-Done when route, completion condition, and installed owners are fixed.
+If two routes match equally well, ask one quick clarifying question. If nothing matches, ask one question about the outcome I want. Check that every skill file in the chosen route exists before starting and again before its turn. If any file is missing, name the missing paths, stop, and suggest installing with `npx skills@latest add prathamdby/skills`.
 
-## 2. Execute and resume
-
-Read each current leaf in full; run it to a terminal. A reported terminal ends
-an action route, but does not necessarily succeed. Advance a chain only on the
-leaf's evidenced success/no-op. Blocked/waiting/awaiting-push pauses regardless
-of a playbook's terminal-observed completion wording.
-
-Parent implementation records planned diff and test evidence. Before make-pr require a clean tree.
-On interruption revalidate the last owner's artifacts before continuing.
-Done when the route's successful completion condition holds or a pause is
-reported with its owner; reporting a blocker is not successful delivery.
+Advance a multi-step workflow only after the current step finishes with evidenced success or a clean no-op. If any step is blocked, waiting on user confirmation, or waiting on a push, stop and tell me which skill paused and why. Reporting a blocker or pause is never successful delivery for any route (single-skill or multi-step). If a workflow gets interrupted, revalidate the last step's artifacts before continuing.

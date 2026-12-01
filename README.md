@@ -2,8 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/prathamdby/skills)](https://skills.sh/prathamdby/skills)
 
-A small set of agent workflows for software delivery, research, and session continuity. Each skill has a narrow job, explicit
-stop conditions, and options derived from the user's request.
+A small set of pure-Markdown agent workflows for software delivery, research, and session continuity. Each skill has a narrow job, natural instructions, and clear boundaries.
 
 ## Install
 
@@ -83,9 +82,7 @@ codex plugin add skills@pratham-skills
 
 ## Development
 
-Before committing a skill edit, run
-[`scripts/skill-guards.test.sh`](./scripts/skill-guards.test.sh) and the
-manual checks in [`AGENTS.md`](./AGENTS.md).
+Before committing a skill edit, follow the pre-commit checklist in [`AGENTS.md`](./AGENTS.md) and run the verification command in [`authoring/README.md`](./authoring/README.md).
 
 ## License
 
