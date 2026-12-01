@@ -96,9 +96,7 @@ For `gh pr checks`, treat exit codes `1` (failing) and `8` (pending) as valid st
 `gh api graphql --paginate` only advances one top-level `$endCursor` connection, so it cannot paginate nested `reviewThreads.comments` or backward `last: 50` cursors in one call. Run the main threads loop first (passing `$cursor` forward until `reviewThreads.pageInfo.hasNextPage` is false, with `withConvo=true` on page 1 and `false` afterward):
 
 ```bash
-gh api graphql \
-  -f owner="$OWNER" -f name="$NAME" -F number="$PR" -F withConvo=true \
-  -f query='
+THREADS_QUERY='
 query PrThreads($owner: String!, $name: String!, $number: Int!, $cursor: String, $withConvo: Boolean!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -124,6 +122,18 @@ query PrThreads($owner: String!, $name: String!, $number: Int!, $cursor: String,
     }
   }
 }'
+
+gh api graphql \
+  -f owner="$OWNER" -f name="$NAME" -F number="$PR" -F withConvo=true \
+  -f query="$THREADS_QUERY"
+```
+
+While `reviewThreads.pageInfo.hasNextPage` is true, set `CURSOR` to the previous page's `endCursor` and run this continuation with the same `THREADS_QUERY`:
+
+```bash
+gh api graphql \
+  -f owner="$OWNER" -f name="$NAME" -F number="$PR" -F withConvo=false \
+  -f cursor="$CURSOR" -f query="$THREADS_QUERY"
 ```
 
 When complete coverage is needed:
