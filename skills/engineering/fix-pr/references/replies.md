@@ -1,6 +1,6 @@
 Post every reply through the GitHub reply flow in `../../gh/SKILL.md` and `../../gh/references/commands.md`. Reply to inline findings inside their review thread using the root `databaseId` (nested IDs resolve to the root first), and when that inline reply succeeds, post nothing on the main conversation for that finding.
 
-If an inline reply fails, never retry it inline. Follow the thread duplicate check in `../../gh/references/commands.md` first. If that check confirms the reply is absent, report the original error and leave the target unreplied unless I explicitly ask you to post the same body on the main PR conversation. When I give that instruction, post it there once. If a main-conversation post fails, refetch to check whether it landed and retry at most once before stopping.
+If an inline reply fails, never retry it inline. Follow the thread duplicate check in `../../gh/references/commands.md` first, and once it confirms the reply is absent, post that same body on the main PR conversation instead. If a main-conversation post fails, refetch to check whether it landed and retry at most once before stopping.
 
 Findings that never had an inline thread get one conversation reply per review or conversation parent. Never mix inline and non-inline findings in the same reply draft. For CI findings with no inline thread, use an existing linked conversation surface if one exists, otherwise just report them to me without inventing a GitHub target. Never post a `Fixed in ...` reply unless that commit is already pushed.
 
