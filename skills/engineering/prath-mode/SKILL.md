@@ -18,6 +18,7 @@ Route my goal to the right single skill or multi-step workflow. Each leaf skill 
 | Push and open or update a pull request for already-committed work | `../make-pr/SKILL.md` |
 | Address pull request feedback and failing CI | `../fix-pr/SKILL.md` |
 | Inspect pull requests, discussions, or CI, or post a reply | `../gh/SKILL.md` |
+| Watch a pull request and act on new CI results or feedback | `../watch-pr/SKILL.md` |
 | Read, create, or refresh a repository map | `../recon/SKILL.md` |
 | Clone, update, or search an external repository | `../box/SKILL.md` |
 | Save or resume session context | `../handoff/SKILL.md` |
@@ -31,7 +32,7 @@ Two multi-step workflows combine leaves in fixed order:
 
 A direct single-skill request outranks a multi-step workflow. Never prepend a review step to Ship planned work unless I ask for one.
 
-Keep pull request inspection and replies without code changes in `gh`. Only pick `fix-pr` when actually fixing feedback or failing CI, and never let `gh` escalate into `fix-pr` (`fix-pr` owns its own `gh` call). `deslop` is required in Ship planned work and optional in Save work, and you should resolve mixed staged and unstaged paths before running it.
+Keep pull request inspection and replies without code changes in `gh`. Only pick `fix-pr` when actually fixing feedback or failing CI, and never let `gh` escalate into `fix-pr` (`fix-pr` owns its own `gh` call). Pick `watch-pr` only when I want a PR followed over time, and let it own its own `fix-pr` calls. `deslop` is required in Ship planned work and optional in Save work, and you should resolve mixed staged and unstaged paths before running it.
 
 If two routes match equally well, ask one quick clarifying question. If nothing matches, ask one question about the outcome I want. Check that every skill file in the chosen route exists before starting and again before its turn. If any file is missing, name the missing paths, stop, and suggest installing with `npx skills@latest add prathamdby/skills`.
 

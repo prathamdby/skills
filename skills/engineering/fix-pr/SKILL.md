@@ -6,7 +6,8 @@ description: >
   them, and post evidence-backed replies. Use whenever the user asks to
   address PR comments, handle review feedback, fix failing CI on a PR, or get
   a pull request green. Do not use for read-only PR or CI inspection or
-  replying without editing code (use gh), or for opening a PR (use make-pr).
+  replying without editing code (use gh), for watching a PR over time (use
+  watch-pr), or for opening a PR (use make-pr).
 ---
 
 Work on the current branch's open PR by default, with pushing and replies turned on. If I give you a PR number or URL, target that one instead, and respect it if I tell you to keep changes local (`do not push`) or skip replies (`do not reply`). Stop if a named override is missing its value.

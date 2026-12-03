@@ -32,6 +32,7 @@
         "./skills/engineering/peer-review",
         "./skills/engineering/prath-mode",
         "./skills/engineering/recon",
+        "./skills/engineering/watch-pr",
         "./skills/personal/restate",
         "./skills/personal/use-skill"
       ]
