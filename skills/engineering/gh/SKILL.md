@@ -6,8 +6,9 @@ description: >
   comment or inline thread reply without changing code. Use whenever the user
   asks what failed in CI, why checks are red, what reviewers said, PR
   mergeability, or to reply on a PR without edits, instead of ad-hoc gh
-  commands. Do not use to fix code for PR feedback or CI (use fix-pr) or to
-  open or update a PR (use make-pr).
+  commands. Do not use to fix code for PR feedback or CI (use fix-pr), to
+  watch a PR over time (use watch-pr), or to open or update a PR (use
+  make-pr).
 ---
 
 Use `gh` and `gh api` directly to inspect pull request state, read discussions, diagnose CI failures, read other GitHub records, or post one reply without changing code. Confirm `gh` is installed and authenticated (`gh auth status`) before doing anything, and stop on missing binary or auth errors.
