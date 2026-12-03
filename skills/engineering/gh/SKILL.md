@@ -1,13 +1,13 @@
 ---
 name: gh
 description: >
-  Inspect GitHub pull-request status, review threads, comments, CI check
-  failures, workflow logs, or other GitHub records, and post a single PR
-  comment or inline thread reply without changing code. Use whenever the user
-  asks what failed in CI, why checks are red, what reviewers said, PR
-  mergeability, or to reply on a PR without edits, instead of ad-hoc gh
-  commands. Do not use to fix code for PR feedback or CI (use fix-pr) or to
-  open or update a PR (use make-pr).
+  Inspect GitHub PR status, review threads, comments, CI check failures,
+  workflow logs, or other records, and post a single PR comment or inline
+  thread reply without changing code. Use whenever the user asks what failed
+  in CI, why checks are red, what reviewers said, PR mergeability, or to
+  reply on a PR without edits, instead of ad-hoc gh commands. Do not use to
+  fix code for PR feedback or CI (use fix-pr), to open or update a PR (use
+  make-pr), or to watch PR state over time (use watch-pr).
 ---
 
 Use `gh` and `gh api` directly to inspect pull request state, read discussions, diagnose CI failures, read other GitHub records, or post one reply without changing code. Confirm `gh` is installed and authenticated (`gh auth status`) before doing anything, and stop on missing binary or auth errors.
