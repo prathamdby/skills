@@ -18,6 +18,7 @@ Route my goal to the right single skill or multi-step workflow. Each leaf skill 
 | Push and open or update a pull request for already-committed work | `../make-pr/SKILL.md` |
 | Address pull request feedback and failing CI | `../fix-pr/SKILL.md` |
 | Inspect pull requests, discussions, or CI, or post a reply | `../gh/SKILL.md` |
+| Watch a pull request until its checks, reviews, or merge state change, then report what changed | `../watch-pr/SKILL.md` |
 | Read, create, or refresh a repository map | `../recon/SKILL.md` |
 | Clone, update, or search an external repository | `../box/SKILL.md` |
 | Save or resume session context | `../handoff/SKILL.md` |
@@ -27,7 +28,7 @@ Route my goal to the right single skill or multi-step workflow. Each leaf skill 
 Two multi-step workflows combine leaves in fixed order:
 
 - **Save work** (when I ask to save current work): optionally run `../deslop/SKILL.md` when the diff needs cleanup (skip with a brief reason when not needed), then run `../commit/SKILL.md`.
-- **Ship planned work** (when I ask to ship planned work): finish the planned implementation yourself and verify it with relevant tests (recording diff and test evidence), then run `../deslop/SKILL.md`, `../commit/SKILL.md`, and `../make-pr/SKILL.md` in that order, requiring a clean working tree before `make-pr`.
+- **Ship planned work** (when I ask to ship planned work): finish the planned implementation yourself and verify it with relevant tests (recording diff and test evidence), then run `../deslop/SKILL.md`, `../commit/SKILL.md`, and `../make-pr/SKILL.md` in that order, requiring a clean working tree before `make-pr`. When I ask to keep watching the PR after it opens, finish with `../watch-pr/SKILL.md`.
 
 A direct single-skill request outranks a multi-step workflow. Never prepend a review step to Ship planned work unless I ask for one.
 

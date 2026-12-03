@@ -6,8 +6,8 @@ description: >
   description. Use whenever the user asks to open, publish, submit, or update
   a PR, put a branch up for review, or refresh PR copy, instead of running
   raw gh pr create directly. Never creates commits (use commit), inspects PR
-  discussions or CI logs (use gh), or fixes review feedback and failing
-  checks (use fix-pr).
+  discussions or CI logs (use gh), fixes review feedback and failing checks
+  (use fix-pr), or watches PR state over time (use watch-pr).
 ---
 
 Push committed branch work and open a pull request, or update the existing open pull request on this branch. Never create commits, force push, reopen closed pull requests, or run builds or tests from this skill.
