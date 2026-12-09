@@ -81,18 +81,41 @@ mkdir -p "$SWARM_DIR/stage0" "$SWARM_DIR/stage1" "$SWARM_DIR/stage2" "$SWARM_DIR
 
 Every Stage 1 worker prompt must include the exact target repo path, its single disjoint lens, an explicit no-edit rule for the repo, its exact output file (`~/.t3-swarm/<run-id>/stage1/worker-<slug>.md`), and a requirement to return only a compact summary (artifact path, key numbers, `file:line` citations or URLs, contradictions, and open gaps).
 
-If a settled worker failed to write its report file, read its child thread with `t3_thread_read` or record the missing lane. The Stage 2 prompt must list every Stage 1 artifact path verbatim (plus notes on any failed, cancelled, or missing-file lane), instruct the strong model to read every raw file directly from disk with zero pre-filtering, spot-check high-impact claims against real files or measurements, write `~/.t3-swarm/<run-id>/stage2/synthesis.md`, and emit a concise list of concrete Stage 3 spikes if load-bearing uncertainty remains.
+If a settled worker failed to write its report file, record the missing lane and its `childThreadId` instead of calling `t3_thread_read` in the parent thread. The Stage 2 prompt must list every Stage 1 artifact path verbatim (plus any failed, cancelled, or missing-file lane with its `childThreadId`), instruct the strong model to read every raw file from disk and call `t3_thread_read` on any listed missing-file `childThreadId` with zero pre-filtering, spot-check high-impact claims against real files or measurements, write `~/.t3-swarm/<run-id>/stage2/synthesis.md`, and emit a concise list of concrete Stage 3 spikes if load-bearing uncertainty remains.
 
 ## 6. ACP CLI fallback
 
-If T3 MCP tools are absent in the current harness and `T3_ACP_MCP_NODE` is set on POSIX, call the same T3 tools through the terminal:
+If T3 MCP tools are absent in the current harness and `T3_ACP_MCP_NODE` is set on POSIX, never inline `delegate_task` JSON in a shell-quoted string. Write the ASCII-escaped JSON payload to a private `0600` file and pass it via an `argv` array (`shell=False`) so task text never passes through shell parsing:
 
-```bash
-ELECTRON_RUN_AS_NODE=1 "$T3_ACP_MCP_NODE" ${T3_ACP_MCP_ENTRYPOINT:+"$T3_ACP_MCP_ENTRYPOINT"} \
-  acp-mcp-call orchestrator_capabilities '{}'
+```python
+import json, os, subprocess
 
-ELECTRON_RUN_AS_NODE=1 "$T3_ACP_MCP_NODE" ${T3_ACP_MCP_ENTRYPOINT:+"$T3_ACP_MCP_ENTRYPOINT"} \
-  acp-mcp-call delegate_task '{"task":"...","target":{"providerInstanceId":"...","model":"...","options":{}},"role":"research","isolation":"shared","mode":"async","clientRequestId":"..."}'
+payload_path = os.path.join(swarm_dir, "stage1", "payload.json")
+payload_text = json.dumps({
+    "task": task_text,
+    "target": {"providerInstanceId": provider_id, "model": model_id, "options": options},
+    "role": "research",
+    "isolation": "shared",
+    "mode": "async",
+    "clientRequestId": request_id,
+}, ensure_ascii=True)
+fd = os.open(payload_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="ascii") as fh:
+    fh.write(payload_text)
+
+env = {**os.environ, "ELECTRON_RUN_AS_NODE": "1"}
+argv = [os.environ["T3_ACP_MCP_NODE"]]
+if os.environ.get("T3_ACP_MCP_ENTRYPOINT"):
+    argv.append(os.environ["T3_ACP_MCP_ENTRYPOINT"])
+with open(payload_path, encoding="ascii") as fh:
+    argv += ["acp-mcp-call", "delegate_task", fh.read()]
+subprocess.run(argv, env=env, check=True)
 ```
 
-On Windows, pipe JSON into `T3_ACP_MCP_CALL` instead (for example `'{}' | & $env:T3_ACP_MCP_CALL orchestrator_capabilities -`). If neither T3 MCP tools nor the ACP CLI fallback is available, stop and report that T3 orchestration is unavailable rather than simulating a swarm with unrelated tools.
+On Windows, write the same ASCII-escaped JSON payload to a private file and pipe it into `T3_ACP_MCP_CALL` without inline shell quotes:
+
+```powershell
+Get-Content -Raw -Encoding ascii $payloadPath | & $env:T3_ACP_MCP_CALL delegate_task -
+```
+
+If neither T3 MCP tools nor the ACP CLI fallback is available, stop and report that T3 orchestration is unavailable rather than simulating a swarm with unrelated tools.
