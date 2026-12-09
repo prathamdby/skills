@@ -2,8 +2,8 @@
 name: prath-mode
 description: >
   Route a goal to the right skill or multi-step delivery chain (plan, review,
-  clean up a diff, commit, open or fix a PR, research a repo, or hand off a
-  session).
+  clean up a diff, commit, open or fix a PR, research a repo, run a T3 swarm,
+  or hand off a session).
 disable-model-invocation: true
 ---
 
@@ -19,6 +19,7 @@ Route my goal to the right single skill or multi-step workflow. Each leaf skill 
 | Address pull request feedback and failing CI | `../fix-pr/SKILL.md` |
 | Inspect pull requests, discussions, or CI, or post a reply | `../gh/SKILL.md` |
 | Read, create, or refresh a repository map | `../recon/SKILL.md` |
+| Run a multi-stage T3 Code research or verification swarm | `../t3-swarm/SKILL.md` |
 | Clone, update, or search an external repository | `../box/SKILL.md` |
 | Save or resume session context | `../handoff/SKILL.md` |
 | Run a skill from a GitHub link without installing it | `../../personal/use-skill/SKILL.md` |

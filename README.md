@@ -39,6 +39,7 @@ codex plugin add skills@pratham-skills
 - `/fix-pr` handles PR feedback and failing CI through triage, fixes, and evidence-backed replies.
 - `/gh` inspects PR state and discussions, diagnoses CI failures, and posts replies.
 - `/recon` reads a saved map without refreshing it, or maps and refreshes the current codebase.
+- `/t3-swarm` runs a multi-stage T3 Code agent swarm across disjoint tracks, then verifies and synthesizes findings on a strong model.
 - `/box` manages local clones of external repositories and answers questions from their source.
 - `/use-skill` runs remote skills from GitHub links without installing them.
 - `/restate` restates the last message in plain language, catches the user up, and summarizes any decision they need to make.
@@ -57,6 +58,7 @@ codex plugin add skills@pratham-skills
 | PR feedback or failing CI is missed, dismissed without evidence, or left unresolved. | [`fix-pr`](./skills/engineering/fix-pr/SKILL.md) | Checks feedback and CI, verifies justified fixes, and replies with evidence. |
 | PR discussions and CI failures are hard to inspect or reply to reliably. | [`gh`](./skills/engineering/gh/SKILL.md) | Provides focused GitHub inspection, diagnosis, and replies. |
 | Each session rediscovers the repository or relies on an outdated map. | [`recon`](./skills/engineering/recon/SKILL.md) | Reads saved maps without changing them and maintains evidence-backed snapshots. |
+| Single-pass research misses blind spots or bloats the main thread with unverified fast-model dumps. | [`t3-swarm`](./skills/engineering/t3-swarm/SKILL.md) | Fans out disjoint T3 delegates to disk, respects machine load, and gates every claim through one lossless strong pass. |
 | The agent guesses what an external repository contains. | [`box`](./skills/engineering/box/SKILL.md) | Answers questions from managed local clones of the actual source. |
 | The agent needs a remote skill without adding it to the installed collection. | [`use-skill`](./skills/personal/use-skill/SKILL.md) | Fetches and runs GitHub-hosted skills on demand. |
 | Replies stay in jargon, so the user cannot tell what happened or what they need to decide. | [`restate`](./skills/personal/restate/SKILL.md) | Restates the last message in plain language and summarizes any decision. |
@@ -75,6 +77,7 @@ codex plugin add skills@pratham-skills
 | [`fix-pr`](./skills/engineering/fix-pr/SKILL.md) | Triage and resolve PR feedback and failing CI, then reply with evidence. |
 | [`gh`](./skills/engineering/gh/SKILL.md) | Inspect PRs and discussions, diagnose CI failures, and post replies. |
 | [`recon`](./skills/engineering/recon/SKILL.md) | Read saved maps or build and refresh evidence-backed snapshots. |
+| [`t3-swarm`](./skills/engineering/t3-swarm/SKILL.md) | Run a multi-stage T3 Code agent swarm with lossless strong-model synthesis. |
 | [`box`](./skills/engineering/box/SKILL.md) | Manage and research external repositories from local source. |
 | [`use-skill`](./skills/personal/use-skill/SKILL.md) | Run GitHub-hosted skills on demand without installing them. |
 | [`restate`](./skills/personal/restate/SKILL.md) | Restate the last message in plain language and summarize any decision. |
