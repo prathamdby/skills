@@ -31,7 +31,7 @@ codex plugin add skills@pratham-skills
 ## Quickstart
 
 - `/prath-mode` routes a goal to the right skill or multi-step workflow.
-- `/autoplan` turns a repository change request into an evidence-backed implementation plan without interruptions.
+- `/autoplan` drafts an evidence-backed initial plan announcement covering situations, edge cases, and implications without interruptions.
 - `/peer-review` assesses whether a plan, design, or proposed change is ready to build.
 - `/deslop` removes unnecessary complexity from a git diff without changing behavior.
 - `/commit` saves scoped git changes with a message grounded in the committed diff.
@@ -69,7 +69,7 @@ codex plugin add skills@pratham-skills
 | Skill | Description |
 | --- | --- |
 | [`prath-mode`](./skills/engineering/prath-mode/SKILL.md) | Route goals to skills and multi-step workflows. |
-| [`autoplan`](./skills/engineering/autoplan/SKILL.md) | Produce an evidence-backed implementation plan without interruptions. |
+| [`autoplan`](./skills/engineering/autoplan/SKILL.md) | Draft an evidence-backed initial plan announcement for peer review and rewrite. |
 | [`peer-review`](./skills/engineering/peer-review/SKILL.md) | Assess plans, designs, and proposed changes for readiness to build. |
 | [`deslop`](./skills/engineering/deslop/SKILL.md) | Simplify a git diff without changing behavior. |
 | [`commit`](./skills/engineering/commit/SKILL.md) | Save scoped changes with diff-grounded commit messages. |
