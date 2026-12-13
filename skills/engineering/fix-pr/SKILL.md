@@ -11,7 +11,7 @@ description: >
 
 Work on the current branch's open PR by default, with pushing and replies turned on. If I give you a PR number or URL, target that one instead, and respect it if I tell you to keep changes local (`do not push`) or skip replies (`do not reply`). Stop if a named override is missing its value.
 
-Before any GitHub work, verify and read `../gh/SKILL.md` (and use `../gh/references/commands.md` for every GitHub call). Before committing fixes, verify and read `../commit/SKILL.md`. If either sibling file is missing, report the missing path and stop instead of improvising.
+Before any GitHub work, verify and read `../gh/SKILL.md` (and use `../gh/references/commands.md` for every GitHub call). Before committing fixes, verify and read `../commit/SKILL.md`. If any one of `../gh/SKILL.md`, `../gh/references/commands.md`, or `../commit/SKILL.md` is missing, report the missing path and stop instead of improvising.
 
 Resolve the repository, PR URL, number, base branch, head branch, and remote head SHA first. Stop on a missing or closed PR, auth failure, dirty working tree, or unsafe checkout. Fetch, check out the PR head branch, and fast-forward to the remote head SHA. Never force reset, never force push, and never fix merge conflicts in this skill. If a run is interrupted, restart from syncing cleanly.
 
