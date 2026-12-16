@@ -1,0 +1,43 @@
+---
+name: swarm
+description: >
+  Run a multi-stage agent swarm using your runtime's subagent or delegation
+  tool with parallel disjoint workers for breadth, one lossless strong-model
+  synthesis pass for truth, and optional isolated verification spikes. Use
+  whenever an investigation, audit, or research task spans several
+  independent angles, instead of exploring serially or bloating the main
+  thread with raw dumps. Do not use to write a single plan (use autoplan),
+  critique one fixed artifact (use peer-review), or map a repo (use recon).
+---
+
+Spend cheap parallel delegates for breadth across disjoint angles, then run one strong lossless pass for truth. Keep raw worker dumps on disk outside the repository so the main thread stays clean and `git status` stays untouched.
+
+This skill requires a native agent or subagent delegation tool in your current runtime. Inspect your active tools from first principles before starting. If no agent or subagent delegation tool is available in this session, state that clearly and stop immediately without creating run directories, running a serial single-agent workaround, or simulating a swarm with shell commands.
+
+Skip the swarm completely when a few files or one direct lookup settle the question. Run Stage 1 and Stage 2 by default when multiple independent tracks exist. Add Stage 0 when walking in cold with unclear tracks (or when I ask for a pre-scout), and add Stage 3 only when Stage 2 surfaces load-bearing guesses, risky fixes, or unmeasured performance claims (or when I ask for verification spikes). Never skip Stage 2.
+
+Before launching any delegate, inspect whatever capability, model-catalog, or environment-load tools your runtime exposes (once per session, re-querying only to search omitted models, recover from an error, or switch providers on request). Open `references/orchestration.md` before delegating for runtime parameter mapping, load-based wave caps, non-polling wake discipline, the disjoint lens catalog, and artifact prompt contracts.
+
+Pick a fast, cheap available model with low or medium reasoning effort for Stage 0 scouts and Stage 1 workers, and pick the strongest available reasoning model for Stage 2 synthesis and Stage 3 revisions. When your runtime exposes per-model options, pass explicit values valid for the chosen model so incompatible parent defaults never fail a child run. If your runtime does not expose model selection, note that model-tier separation is unavailable and still run the separate lossless Stage 2 pass. If a provider or model I explicitly asked for is unavailable, stop and tell me instead of switching unasked or falling back to shell CLIs.
+
+Create one private run directory outside both the target repository and this skill directory at `~/.swarm/<run-id>/` with `umask 077` (using `stage0/`, `stage1/`, `stage2/`, and `stage3/` subdirectories as needed). Keeping artifacts under `~/.swarm/<run-id>/` avoids dirtying the repo and keeps files reachable from both shared and worktree delegates on the same machine. If your runtime isolates delegates on separate machines or sandboxes, transfer or collect the raw stage files into `~/.swarm/<run-id>/` verbatim before Stage 2. Never put secrets, tokens, or credentials in any worker prompt or artifact file.
+
+When walking in cold, run Stage 0 by launching 3 to 5 fast read-only scouts on a shared checkout that forbid repo edits and write compact terrain notes to `~/.swarm/<run-id>/stage0/scout-<slug>.md`. After all Stage 0 scouts settle, use their terrain notes to define a concrete, non-overlapping list of Stage 1 tracks.
+
+In Stage 1, scale worker count to real unknowns and assign each worker one strictly disjoint lens from `references/orchestration.md` (such as primary specs, correctness, adversarial search, simplification, or hot-path performance). Launch workers as delegated child subagents on a shared checkout with an explicit rule forbidding edits to the target repository. When your runtime distinguishes delegated subagents from top-level user threads, always use delegated subagents rather than top-level threads, and omit supervised or approval-pausing modes unless I ask for supervised children.
+
+Batch Stage 1 into bounded waves based on observed machine pressure when your runtime exposes CPU or memory pressure: 4 to 6 concurrent delegates when pressure is normal or none, 2 to 4 when pressure is elevated, and 1 to 2 when pressure is severe (defaulting to 4 to 6 when no load probe exists), unless I set an explicit cap. Instruct every worker to write its full report to `~/.swarm/<run-id>/stage1/worker-<slug>.md` and return only a compact summary with concrete numbers, `file:line` citations or URLs, contradictions, and open gaps.
+
+Prefer your runtime's async completion wakes or native wait primitives instead of polling status tools, sleeping, or running shell watch loops, and follow any next-step instruction the delegation tool returns. Track all pending delegate handles across partial wakes so Stage 2 starts only after the entire Stage 1 batch settles. Never drop a whole batch because one worker failed, timed out, or stalled on a pending question or approval. Record the missing lane for Stage 2, surface blocking questions to me when needed, and stop any runaway or unneeded delegate using your runtime's cancel or stop tool.
+
+In Stage 2, launch one dedicated strong-model review delegate and pass the verbatim list of `~/.swarm/<run-id>/stage1/worker-<slug>.md` paths plus any failed, cancelled, or missing-file lane notes (including the delegate handle or ID when a worker wrote no file). Never summarize, filter, or drop Stage 1 reports before handing them to Stage 2. Instruct the strong model to read every raw report directly from disk (and inspect any listed missing-file delegate output through your runtime's transcript-read tool when available) so contradictions stay intact, spot-check high-impact fast-worker claims against the real repository files or numbers, write the verified synthesis to `~/.swarm/<run-id>/stage2/synthesis.md`, and list any concrete open hypotheses or spikes worth testing in Stage 3.
+
+Run Stage 3 only when Stage 2 identifies load-bearing guesses, risky fixes, or performance claims that need measurement, and stop as soon as nothing real turns up. Launch Stage 3 delegates in an isolated git worktree or fresh sandbox whenever a spike edits code, prototypes competing fixes, or runs mutating checks (uncommitted parent edits stay out of clean worktrees, while `~/.swarm/<run-id>/` stays shared on the same machine). Run timing benchmarks and performance profiles one delegate at a time so concurrent load never skews numbers.
+
+Have every Stage 3 delegate write raw output to `~/.swarm/<run-id>/stage3/spike-<slug>.md`. If measurements contradict the Stage 2 synthesis, launch one brand-new strong-model delegate (never resume or append to the prior Stage 2 thread) reading `~/.swarm/<run-id>/stage2/synthesis.md` and all Stage 3 files to write `~/.swarm/<run-id>/stage2/synthesis-revised.md`, then stop.
+
+Never report unverified fast-worker claims to me. Even for a single-worker lookup or scorecard, never echo a fast worker's numbers, quotes, or comparisons without gating them through Stage 2 or verifying the raw source files yourself.
+
+Report the final verified outcome, resolved contradictions, concrete `file:line` or URL citations, any failed or unverified lanes, and the synthesis file path in plain, direct prose describing the result rather than the investigation, superseded decisions, or who was wrong. Mention any child delegate using your runtime's native reference or link format when one exists. Keep one kind of text per section so facts, arguments, and instructions never share a paragraph, use active voice with named actors, one word per action, one name per thing, and "you" only in instructions to a person.
+
+Keep instructions under 20 words and other sentences under 25 words. Place "only" and "not" next to what they change, break noun strings longer than three words, and make every "it", "this", and "they" point at one noun. Avoid filler, review-session framing, harness footers, `we`, `let's`, `please`, `simply`, `easy`, `(s)`, Latin abbreviations, em dashes, semicolons, slash pairs, and banned AI words (`additionally`, `crucial`, `delve`, `enduring`, `enhance`, `fostering`, `garner`, `interplay`, `intricate`, `abstract landscape`, `pivotal`, `showcase`, `tapestry`, `testament`, `underscore`, `vibrant`). Paths, SHAs, quoted errors, code literals, and verbatim child links are exempt from both the word-length and punctuation limits.
