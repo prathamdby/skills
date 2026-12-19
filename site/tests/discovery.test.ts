@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readSources } from "../tools/catalog";
 import { documents, rawPath, resources, siteConfig } from "../tools/discovery";
 import changes from "../src/changes.json";
 import { methods } from "../src/methods";
 import { repo, skillPath } from "../src/links";
+import hosting from "../vercel.json";
 
 const origin = "https://skills.example.org";
 const local = "http://localhost:4173";
@@ -24,6 +26,20 @@ test("the three newest changes pair local dates with commit or pull request link
     expect(url.startsWith(`${repo}/`)).toBe(true);
     expect(url.slice(repo.length)).toMatch(/^\/(commit\/[0-9a-f]{40}|pull\/[1-9]\d*)$/);
   }
+});
+
+test("Vercel installs the same Bun package as CI and builds the site into dist", () => {
+  const file = new URL("../../.github/workflows/site.yml", import.meta.url);
+  const bunPackage = /^\s*npm install\b[^#\r\n]* (bun@\d\S*)/m;
+  const pin = readFileSync(file, "utf8").match(bunPackage)?.[1];
+  expect(pin).toBeDefined();
+  const [install, ci] = hosting.installCommand.split(" && ");
+  expect(install.match(bunPackage)?.[1]).toBe(pin);
+  const prefix = install.match(/--prefix (\S+)/)?.[1];
+  expect(prefix).toBeDefined();
+  expect(ci).toBe(`${prefix}/bin/bun ci`);
+  expect(hosting.buildCommand).toBe(`${prefix}/bin/bun run build`);
+  expect(hosting.outputDirectory).toBe("dist");
 });
 
 test("only a configured production origin is indexable", () => {
