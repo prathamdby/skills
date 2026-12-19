@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const viewport = { width: 1360, height: 844 };
 
@@ -96,33 +96,29 @@ test.describe("classic scrollbars", () => {
 });
 
 test("overlay scrollbars show on hover and scroll, then fade without taking space", async ({
-  baseURL,
+  page,
 }) => {
-  const browser = await chromium.launch({
-    ignoreDefaultArgs: ["--hide-scrollbars"],
-    args: ["--enable-features=OverlayScrollbar"],
-  });
-  try {
-    const page = await browser.newPage({ viewport, baseURL });
-    await open(page);
-    const track = page.locator(".scroll-track");
-    await expect(track).toHaveCSS("opacity", "0");
-    await expect(track).toHaveCSS("transition-duration", "0.2s");
-    await page.mouse.move(1350, 250);
-    await expect(track).toHaveCSS("opacity", "1");
-    await expect(track).toHaveCSS("transition-duration", "0.2s");
-    await page.mouse.move(100, 100);
-    await expect(track).toHaveCSS("opacity", "0");
-    await page.evaluate(() => scrollTo(0, 150));
-    await expect(track).toHaveCSS("opacity", "1");
-    await expect(page.locator(".scroll-thumb")).toHaveCSS("background-color", /\/ 0\.3\)$/);
-    await expect(track).toHaveCSS("opacity", "0");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(track).toHaveCSS("transition-duration", "0s");
-    await expect(page.locator(".scroll-thumb")).toHaveCSS("transition-duration", "0s");
-  } finally {
-    await browser.close();
-  }
+  // The OverlayScrollbar launch flag can still leave a native gutter on Linux.
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setScrollbarsHidden", { hidden: true });
+  await open(page);
+  const track = page.locator(".scroll-track");
+  await expect(track).toHaveAttribute("data-overlay", "");
+  expect(await page.evaluate(() => innerWidth - document.documentElement.clientWidth)).toBe(0);
+  await expect(track).toHaveCSS("opacity", "0");
+  await expect(track).toHaveCSS("transition-duration", "0.2s");
+  await page.mouse.move(1350, 250);
+  await expect(track).toHaveCSS("opacity", "1");
+  await expect(track).toHaveCSS("transition-duration", "0.2s");
+  await page.mouse.move(100, 100);
+  await expect(track).toHaveCSS("opacity", "0");
+  await page.evaluate(() => scrollTo(0, 150));
+  await expect(track).toHaveCSS("opacity", "1");
+  await expect(page.locator(".scroll-thumb")).toHaveCSS("background-color", /\/ 0\.3\)$/);
+  await expect(track).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(track).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator(".scroll-thumb")).toHaveCSS("transition-duration", "0s");
 });
 
 test("the edge stays clear of controls and selectable commands", async ({ page }) => {

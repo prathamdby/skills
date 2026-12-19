@@ -90,6 +90,19 @@ test("paging, category changes and clearing an empty search reset the list", asy
   await expect(range).toHaveText(`1–9 of ${count}`);
 });
 
+test("focus moves to the other pager button at each end", async ({ page }) => {
+  await page.goto("/");
+  const next = page.getByRole("button", { name: /next page/i });
+  const previous = page.getByRole("button", { name: /previous page/i });
+  const pages = Math.ceil(count / 9);
+  for (let i = 1; i < pages; i++) await next.click();
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeFocused();
+  for (let i = 1; i < pages; i++) await previous.press("Enter");
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeFocused();
+});
+
 test("slash selects the current query and Escape clears it", async ({ page }) => {
   await page.goto("/");
   const query = page.locator("#skill-query");
@@ -231,6 +244,18 @@ test("a late clipboard result cannot confirm a different installation method", a
   await page.getByRole("button", { name: "Install with Codex" }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("finish-copy")));
   await expect(page.locator("#install .feedback")).toBeEmpty();
+});
+
+test("a failed catalog request offers a retry that restores the explorer", async ({ page }) => {
+  await page.route("**/catalog.json", (route) => route.fulfill({ status: 500 }));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Couldn’t load skills" })).toBeVisible();
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/catalog.json");
+  await retry.click();
+  await expect(page.locator("#skill-query")).toBeVisible();
+  await expect(page.locator("#explore .entry")).toHaveCount(Math.min(count, 9));
 });
 
 test("an empty repository links to the authoring guide", async ({ page }) => {

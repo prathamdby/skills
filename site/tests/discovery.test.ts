@@ -2,12 +2,29 @@ import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { readSources } from "../tools/catalog";
 import { documents, rawPath, resources, siteConfig } from "../tools/discovery";
+import changes from "../src/changes.json";
 import { methods } from "../src/methods";
-import { skillPath } from "../src/links";
+import { repo, skillPath } from "../src/links";
 
 const origin = "https://skills.example.org";
 const local = "http://localhost:4173";
 const site = { origin, indexable: true };
+
+test("the three newest changes pair local dates with commit or pull request links", () => {
+  expect(changes).toHaveLength(3);
+  const display = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  let previous = Infinity;
+  for (const { date, iso, url } of changes) {
+    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
+    const timestamp = Date.parse(iso);
+    expect(timestamp).toBeLessThan(previous);
+    previous = timestamp;
+    // Keep the calendar day in the author's offset, even across UTC midnight.
+    expect(date).toBe(display.format(new Date(iso.slice(0, 10))));
+    expect(url.startsWith(`${repo}/`)).toBe(true);
+    expect(url.slice(repo.length)).toMatch(/^\/(commit\/[0-9a-f]{40}|pull\/[1-9]\d*)$/);
+  }
+});
 
 test("only a configured production origin is indexable", () => {
   expect(siteConfig({}, local)).toEqual({ origin: local, indexable: false });

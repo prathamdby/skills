@@ -39,11 +39,11 @@ Because this repository keeps zero helper scripts, fragile multi-step operations
 
 ## Deterministic pre-commit checks
 
-Run this read-only verification command from the repository root before every commit to enforce pure Markdown, required manifests and parity, README links and sections, `prath-mode` routing and workflow order, strict YAML frontmatter, and internal links. The website and its CI workflow have separate [site checks](../site/README.md).
+Run this read-only verification command from the repository root before every commit to enforce pure Markdown in the skill package, required manifests and parity, README links and sections, `prath-mode` routing and workflow order, strict YAML frontmatter, and internal links. The verifier allows only the listed website files and workflow outside the package. Run the [site checks](../site/README.md) for changes to those files.
 
 ```bash
 python3 - <<'PY'
-import json, re, sys
+import json, re, subprocess, sys
 from collections import Counter
 from pathlib import Path
 
@@ -97,6 +97,33 @@ for req in sorted(required_files):
         errors.append(f"missing required file: {req}")
 
 parsed_jsons = {}
+site_files = set("""
+.gitignore .oxfmtrc.json DESIGN.md README.md bun.lock bunfig.toml index.html
+package.json playwright.config.ts tsconfig.json vercel.json vite.config.ts
+e2e/catalog.spec.ts e2e/discovery.spec.ts e2e/scroll-area.spec.ts
+public/dm-sans-license.txt public/hugeicons-license.txt public/ibm-plex-mono-license.txt
+public/mark.svg public/og-image.png
+src/Diagram.tsx src/Directory.tsx src/Explorer.tsx src/Icon.tsx src/Installer.tsx
+src/Pixels.tsx src/ScrollArea.tsx src/catalog.ts src/changes.json src/copy.json
+src/icons.json src/links.ts src/main.tsx src/methods.ts src/routeTree.gen.ts
+src/routes/__root.tsx src/routes/index.tsx
+src/styles/base.css src/styles/directory.css src/styles/explorer.css src/styles/index.css
+src/styles/installer.css src/styles/motion.css src/styles/reference.css
+src/styles/scroll-area.css src/styles/tokens.css
+tests/catalog.test.ts tests/discovery.test.ts
+tools/budget.ts tools/catalog.ts tools/discovery.ts tools/measure.ts tools/pages.tsx
+tools/publish.ts tools/share.ts
+""".split())
+
+# Include tracked files even if an ignore rule would hide them as local build output.
+site_paths = subprocess.check_output(
+    ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "site"],
+    encoding="utf-8",
+)
+for path in site_paths.split("\0"):
+    if path and path.removeprefix("site/") not in site_files:
+        errors.append(f"unexpected site file: {path}")
+
 def package_files():
     for child in root.iterdir():
         if child.name in {".git", "site"}:
