@@ -1,6 +1,12 @@
 [
   {
     "date": "Dec 20, 2026",
+    "iso": "2026-12-20T01:59:42+05:30",
+    "message": "Pinned the canonical site origin and derived skill page metadata from SKILL.md frontmatter.",
+    "url": "https://github.com/prathamdby/skills/commit/faca603b89d1d7ee04406574a4a42265cb7b248f"
+  },
+  {
+    "date": "Dec 20, 2026",
     "iso": "2026-12-20T01:09:59+05:30",
     "message": "Pinned Vercel builds to CI’s Bun version and added a test to keep them in sync.",
     "url": "https://github.com/prathamdby/skills/pull/82"
@@ -10,11 +16,5 @@
     "iso": "2026-12-20T00:59:28+05:30",
     "message": "Added checks for site files, catalog retries, pager focus and changelog dates.",
     "url": "https://github.com/prathamdby/skills/pull/81"
-  },
-  {
-    "date": "Dec 20, 2026",
-    "iso": "2026-12-20T00:50:14+05:30",
-    "message": "Added a searchable skills site with install commands and examples.",
-    "url": "https://github.com/prathamdby/skills/commit/15a75112d3c5dfa197fc12adf8a857a8ccfde002"
   }
 ]
