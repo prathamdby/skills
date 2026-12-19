@@ -1,6 +1,12 @@
 [
   {
     "date": "Dec 20, 2026",
+    "iso": "2026-12-20T01:09:59+05:30",
+    "message": "Pinned Vercel builds to the same Bun version as CI.",
+    "url": "https://github.com/prathamdby/skills/commit/ad6f6d439783b37bb457a7dc452c70d75ba392b6"
+  },
+  {
+    "date": "Dec 20, 2026",
     "iso": "2026-12-20T00:59:28+05:30",
     "message": "Added checks for site files, catalog retries, pager focus and changelog dates.",
     "url": "https://github.com/prathamdby/skills/pull/81"
@@ -10,11 +16,5 @@
     "iso": "2026-12-20T00:50:14+05:30",
     "message": "Added a searchable skills site with install commands and examples.",
     "url": "https://github.com/prathamdby/skills/commit/15a75112d3c5dfa197fc12adf8a857a8ccfde002"
-  },
-  {
-    "date": "Dec 18, 2026",
-    "iso": "2026-12-18T17:54:22Z",
-    "message": "Removed /swarm from the collection.",
-    "url": "https://github.com/prathamdby/skills/commit/55ce05687145b8ab6b6ec8000f350c2102bb5ca0"
   }
 ]
