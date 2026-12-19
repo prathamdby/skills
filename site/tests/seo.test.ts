@@ -124,6 +124,14 @@ test("new skills derive titles and descriptions from SKILL.md frontmatter automa
   }
 });
 
+test("excerpt cuts titles and descriptions at word boundaries", () => {
+  expect(excerpt("Alpha beta gamma delta.", 12)).toBe("Alpha beta…");
+  expect(excerpt("abcdefghijklmnop", 8)).toBe("abcdefg…");
+  expect(excerpt("alpha, beta, gamma", 17)).toBe("alpha, beta…");
+  expect(excerpt("Alpha beta gamma.", 18)).toBe("Alpha beta gamma.");
+  expect(excerpt("First sentence. Second sentence here.", 160)).toBe("First sentence.");
+});
+
 test("Vercel previews use the production canonical URL with noindex", () => {
   const records = readSources();
   const preview = routeMeta(
