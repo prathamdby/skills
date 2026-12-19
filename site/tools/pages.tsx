@@ -5,110 +5,36 @@ import { Icon, Mark } from "../src/Icon";
 import { guide, license, profile, repo, skillPath, skillSource } from "../src/links";
 import { methods } from "../src/methods";
 import type { RecordSource } from "./catalog";
-import { description, rawPath, resources, title, type Site } from "./discovery";
-
-const author = "Pratham Dubey";
-const imageAlt =
-  "Agent skills for everyday engineering. A cobalt SKILL.md sheet above a circuit board.";
+import { rawPath, resources, type Site } from "./discovery";
+import { author, routeMeta } from "./seo";
 
 function metadata(site: Site, records: RecordSource[], record?: RecordSource) {
-  const { origin, indexable } = site;
-  const home = `${origin}/`;
-  const skill = record?.skill;
-  const url = skill ? origin + skillPath(skill.name) : home;
-  const heading = skill
-    ? `/${skill.name} · ${skill.summary.length <= 60 ? skill.summary : "Markdown agent skill"} | Pratham Dubey`
-    : title;
-  const summary = skill ? [skill.summary, skill.outcome].filter(Boolean).join(" ") : description;
-  const image = `${origin}/og-image.png`;
-  const person = { "@type": "Person", "@id": `${home}#author`, name: author, url: profile };
-  const website = {
-    "@type": "WebSite",
-    "@id": `${home}#website`,
-    name: title,
-    url: home,
-    publisher: { "@id": person["@id"] },
-    inLanguage: "en",
-  };
-  const page = {
-    "@type": skill ? ["WebPage", "TechArticle"] : "CollectionPage",
-    "@id": `${url}#page`,
-    url,
-    name: heading,
-    description: summary,
-    image,
-    inLanguage: "en",
-    license,
-    isPartOf: { "@id": website["@id"] },
-    author: { "@id": person["@id"] },
-    ...(skill
-      ? {
-          headline: `/${skill.name}`,
-          articleSection: skill.category,
-          isBasedOn: skillSource(skill.category, skill.name),
-          breadcrumb: {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Skills", item: home },
-              { "@type": "ListItem", position: 2, name: `/${skill.name}`, item: url },
-            ],
-          },
-        }
-      : {
-          about: {
-            "@type": "SoftwareSourceCode",
-            name: "prathamdby/skills",
-            codeRepository: repo,
-            license,
-          },
-          mainEntity: {
-            "@type": "ItemList",
-            numberOfItems: records.length,
-            itemListElement: records.map(({ skill }, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: `/${skill.name}`,
-              url: origin + skillPath(skill.name),
-            })),
-          },
-        }),
-  };
-  const graph = JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [person, website, page],
-  }).replaceAll("<", "\\u003c");
+  const meta = routeMeta(site, records, record);
   return (
     <>
-      <title>{heading}</title>
-      <meta name="description" content={summary} />
-      <meta name="author" content={author} />
-      <meta
-        name="robots"
-        content={
-          indexable
-            ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-            : "noindex, follow"
-        }
-      />
-      <link rel="canonical" href={url} />
-      <link rel="license" href={license} />
-      <link rel="author" href={profile} />
-      <meta property="og:type" content={skill ? "article" : "website"} />
-      <meta property="og:site_name" content="Pratham Dubey’s skills" />
+      <title>{meta.title}</title>
+      <meta name="description" content={meta.description} />
+      <meta name="author" content={meta.author} />
+      <meta name="robots" content={meta.robots} />
+      <link rel="canonical" href={meta.url} />
+      <link rel="license" href={meta.license} />
+      <link rel="author" href={meta.profile} />
+      <meta property="og:type" content={meta.type} />
+      <meta property="og:site_name" content={meta.siteName} />
       <meta property="og:locale" content="en_US" />
-      <meta property="og:title" content={heading} />
-      <meta property="og:description" content={summary} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={image} />
+      <meta property="og:title" content={meta.title} />
+      <meta property="og:description" content={meta.description} />
+      <meta property="og:url" content={meta.url} />
+      <meta property="og:image" content={meta.image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:alt" content={imageAlt} />
+      <meta property="og:image:alt" content={meta.imageAlt} />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={heading} />
-      <meta name="twitter:description" content={summary} />
-      <meta name="twitter:image" content={image} />
-      <meta name="twitter:image:alt" content={imageAlt} />
+      <meta name="twitter:title" content={meta.title} />
+      <meta name="twitter:description" content={meta.description} />
+      <meta name="twitter:image" content={meta.image} />
+      <meta name="twitter:image:alt" content={meta.imageAlt} />
       {resources
         .filter((r) => !record || r.rel !== "alternate")
         .map((r) => (
@@ -117,7 +43,7 @@ function metadata(site: Site, records: RecordSource[], record?: RecordSource) {
       {record && <link rel="alternate" href={rawPath(record)} type="text/markdown" />}
       <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
       <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: meta.jsonLd }} />
     </>
   );
 }

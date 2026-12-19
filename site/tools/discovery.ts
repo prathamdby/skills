@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { guide, historyUrl, license, repo, skillPath, skillSource } from "../src/links.ts";
 import { methods } from "../src/methods.ts";
+import { productionOrigin } from "../site.config.ts";
 import type { RecordSource } from "./catalog.ts";
 
 export const title = "Markdown skills for coding agents | Pratham Dubey";
@@ -12,20 +13,27 @@ export interface Site {
   indexable: boolean;
 }
 
+export function excerpt(text: string, limit: number) {
+  const prose = text.replace(/\s+/g, " ").trim();
+  const sentence = prose.split(/(?<=[.!?])\s+/)[0] ?? prose;
+  if (sentence.length <= limit) return sentence;
+  const cut = sentence.slice(0, limit - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[,:;.\s]+$/, "")}…`;
+}
+
 export function siteConfig(env: NodeJS.ProcessEnv, local: string): Site {
-  const host = env.VERCEL_PROJECT_PRODUCTION_URL;
-  const configured = env.SITE_URL || (host && `https://${host}`);
-  if (!configured && env.VERCEL_ENV === "production") {
-    throw new Error("Set SITE_URL to the production HTTPS origin before deploying.");
+  if (env.VERCEL || env.VERCEL_ENV) {
+    return { origin: productionOrigin, indexable: env.VERCEL_ENV === "production" };
   }
-  if (!configured) return { origin: local, indexable: false };
-  const url = new URL(configured);
+  if (!env.SITE_URL) return { origin: local, indexable: false };
+  const url = new URL(env.SITE_URL);
   if (url.protocol !== "https:" || url.href !== `${url.origin}/`) {
     throw new Error(
       "SITE_URL must be an HTTPS origin without credentials, path, query or fragment.",
     );
   }
-  return { origin: url.origin, indexable: !env.VERCEL_ENV || env.VERCEL_ENV === "production" };
+  return { origin: url.origin, indexable: true };
 }
 
 const wellKnown = "/.well-known/agent-skills";

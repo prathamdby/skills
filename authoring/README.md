@@ -99,7 +99,7 @@ for req in sorted(required_files):
 parsed_jsons = {}
 site_files = set("""
 .gitignore .oxfmtrc.json DESIGN.md README.md bun.lock bunfig.toml index.html
-package.json playwright.config.ts tsconfig.json vercel.json vite.config.ts
+package.json playwright.config.ts site.config.ts tsconfig.json vercel.json vite.config.ts
 e2e/catalog.spec.ts e2e/discovery.spec.ts e2e/scroll-area.spec.ts
 public/dm-sans-license.txt public/hugeicons-license.txt public/ibm-plex-mono-license.txt
 public/mark.svg public/og-image.png
@@ -110,9 +110,9 @@ src/routes/__root.tsx src/routes/index.tsx
 src/styles/base.css src/styles/directory.css src/styles/explorer.css src/styles/index.css
 src/styles/installer.css src/styles/motion.css src/styles/reference.css
 src/styles/scroll-area.css src/styles/tokens.css
-tests/catalog.test.ts tests/discovery.test.ts
+tests/catalog.test.ts tests/discovery.test.ts tests/seo.test.ts
 tools/budget.ts tools/catalog.ts tools/discovery.ts tools/measure.ts tools/pages.tsx
-tools/publish.ts tools/share.ts
+tools/publish.ts tools/seo.ts tools/share.ts
 """.split())
 
 # Include tracked files even if an ignore rule would hide them as local build output.

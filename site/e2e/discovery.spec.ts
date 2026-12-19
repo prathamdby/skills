@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { readSources } from "../tools/catalog";
-import { siteConfig } from "../tools/discovery";
+import { excerpt, siteConfig } from "../tools/discovery";
 import { skillPath, skillSource } from "../src/links";
 import { methods } from "../src/methods";
 
@@ -65,11 +65,19 @@ test("all standalone references resolve without scripts and link to the exact sk
   page,
   request,
 }) => {
-  for (const { skill } of records) {
+  for (const record of records) {
+    const { skill } = record;
     const path = skillPath(skill.name);
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText(`/${skill.name}`);
+    await expect(page).toHaveTitle(
+      `/${skill.name} · ${excerpt(record.description, 60)} | Pratham Dubey`,
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      excerpt(record.description, 160),
+    );
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", origin + path);
     const { "@graph": graph } = JSON.parse(
       (await page.locator('script[type="application/ld+json"]').textContent())!,

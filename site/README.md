@@ -29,7 +29,7 @@ Run `bun run doctor --base origin/main` for new React findings. Set `RENDERER=do
 
 ## Search and agent discovery
 
-`tools/publish.ts` takes one catalog snapshot for the entire build. `tools/pages.tsx` renders HTML for `/` and `/skills/<name>/` with canonical URLs, social metadata and JSON-LD. The initial page works without JavaScript. The client replaces the command list with the searchable explorer when ready. Its title opens the source on GitHub.
+`tools/publish.ts` takes one catalog snapshot for the entire build. `tools/pages.tsx` renders HTML for `/` and `/skills/<name>/` with canonical URLs, social metadata and JSON-LD. `tools/seo.ts` derives each skill route's title and description from its `SKILL.md` frontmatter and reads the canonical origin from [site.config.ts](site.config.ts). The initial page works without JavaScript. The client replaces the command list with the searchable explorer when ready. Its title opens the source on GitHub.
 
 `tools/discovery.ts` generates the following files from that same snapshot:
 
@@ -44,7 +44,7 @@ After changing the hero or branding, run `bun run build` and `bun tools/share.ts
 
 Set the Vercel Root Directory to `site/` and select Node.js 24.x. Enable "Include source files outside of the Root Directory" so the build can read `../skills/`. Leave command and output overrides unset. [vercel.json](vercel.json) installs the same Bun version as CI under `/tmp/skills-bun`, runs `bun ci` and `bun run build` in `site/`, and publishes `dist/`.
 
-Set `SITE_URL` in the build environment to the public HTTPS origin without a path, or leave it unset to use `VERCEL_PROJECT_PRODUCTION_URL`. A Vercel production build fails without either. Vercel previews and unconfigured local builds use `noindex` on HTML pages. For other hosts, set `SITE_URL` for production only and run `bun run build`.
+Set the canonical origin in [site.config.ts](site.config.ts). Vercel production builds use it for canonical, Open Graph, JSON-LD and sitemap URLs, while Vercel previews use it with `noindex` on HTML pages. Unconfigured local builds also use `noindex`. For other hosts, set `SITE_URL` in the production build environment to an HTTPS origin without a path, or edit [site.config.ts](site.config.ts), and run `bun run build`.
 
 Preserve `.well-known/` and the headers and rewrite in `vercel.json` on other hosts. An explicit `Accept: text/markdown` on `/` selects `/index.md`. Keep `Vary: Accept` and serve HTML for ordinary browser requests. Do not rewrite unknown paths to the homepage. After deployment, check the live canonical, robots tag, sitemap and Markdown response before submitting `/sitemap.xml` to search engines.
 
