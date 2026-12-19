@@ -42,7 +42,9 @@ After changing the hero or branding, run `bun run build` and `bun tools/share.ts
 
 ## Release
 
-Set `site/` as the Vercel project root and allow source files outside the root so the build can read `../skills/`. Set `SITE_URL` in the build environment to the public HTTPS origin without a path, or leave it unset to use `VERCEL_PROJECT_PRODUCTION_URL`. A Vercel production build fails without either. Vercel previews and unconfigured local builds use `noindex` on HTML pages. For other hosts, set `SITE_URL` for production only and run `bun run build`.
+Set the Vercel Root Directory to `site/` and select Node.js 24.x. Enable "Include source files outside of the Root Directory" so the build can read `../skills/`. Leave command and output overrides unset. [vercel.json](vercel.json) installs the same Bun version as CI under `/tmp/skills-bun`, runs `bun ci` and `bun run build` in `site/`, and publishes `dist/`.
+
+Set `SITE_URL` in the build environment to the public HTTPS origin without a path, or leave it unset to use `VERCEL_PROJECT_PRODUCTION_URL`. A Vercel production build fails without either. Vercel previews and unconfigured local builds use `noindex` on HTML pages. For other hosts, set `SITE_URL` for production only and run `bun run build`.
 
 Preserve `.well-known/` and the headers and rewrite in `vercel.json` on other hosts. An explicit `Accept: text/markdown` on `/` selects `/index.md`. Keep `Vary: Accept` and serve HTML for ordinary browser requests. Do not rewrite unknown paths to the homepage. After deployment, check the live canonical, robots tag, sitemap and Markdown response before submitting `/sitemap.xml` to search engines.
 
