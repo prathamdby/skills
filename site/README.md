@@ -7,7 +7,7 @@ bun ci
 bun dev
 ```
 
-The site reads `../skills/*/*/SKILL.md` and their `references/*.md` files at build time and on development requests. A new skill needs no site edits. `src/copy.json` supplies optional short descriptions, examples and outcomes. `src/changes.json` contains the three editorial highlights with their commit links.
+The site reads `../skills/*/*/SKILL.md` and their `references/*.md` files at build time and on development requests. A new skill needs no site edits. `src/copy.json` supplies optional short descriptions, examples and outcomes. `src/changes.json` contains the three newest skill changes with their PR or commit links.
 
 The [desktop](https://doop.design/c/NqV5XIHprj?frame=F519jD0YPz) and [mobile](https://doop.design/c/NqV5XIHprj?frame=JJHCmyIp13) frames share one page. `src/styles/tokens.css` holds the [Night Edition tokens](https://doop.design/c/NqV5XIHprj?page=page-mxue1aqj). StyleX extracts the responsive layout. The component styles handle selectors, motion and the decorative SVG layers. Fontsource supplies local DM Sans and IBM Plex Mono WOFF2 files.
 
@@ -44,7 +44,7 @@ After changing the hero or branding, run `bun run build` and `bun tools/share.ts
 
 Set the Vercel Root Directory to `site/` and select Node.js 24.x. Enable "Include source files outside of the Root Directory" so the build can read `../skills/`. Leave command and output overrides unset. [vercel.json](vercel.json) installs the same Bun version as CI under `/tmp/skills-bun`, runs `bun ci` and `bun run build` in `site/`, and publishes `dist/`.
 
-Set the canonical origin in [site.config.ts](site.config.ts). Vercel production builds use it for canonical, Open Graph, JSON-LD and sitemap URLs, while Vercel previews use it with `noindex` on HTML pages. Unconfigured local builds also use `noindex`. For other hosts, set `SITE_URL` in the production build environment to an HTTPS origin without a path, or edit [site.config.ts](site.config.ts), and run `bun run build`.
+Vercel deployments read the canonical origin from [site.config.ts](site.config.ts). Vercel production builds use it for canonical, Open Graph, JSON-LD and sitemap URLs, while Vercel previews use it with `noindex` on HTML pages. Unconfigured local builds also use `noindex`. For other hosts, set `SITE_URL` in the production build environment to an HTTPS origin without a path and run `bun run build`.
 
 Preserve `.well-known/` and the headers and rewrite in `vercel.json` on other hosts. An explicit `Accept: text/markdown` on `/` selects `/index.md`. Keep `Vary: Accept` and serve HTML for ordinary browser requests. Do not rewrite unknown paths to the homepage. After deployment, check the live canonical, robots tag, sitemap and Markdown response before submitting `/sitemap.xml` to search engines.
 

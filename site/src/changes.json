@@ -1,20 +1,20 @@
 [
   {
-    "date": "Dec 20, 2026",
-    "iso": "2026-12-20T01:59:42+05:30",
-    "message": "Pinned the canonical site origin and derived skill page metadata from SKILL.md frontmatter.",
-    "url": "https://github.com/prathamdby/skills/commit/faca603b89d1d7ee04406574a4a42265cb7b248f"
+    "date": "Dec 18, 2026",
+    "iso": "2026-12-18T23:26:25+05:30",
+    "message": "Removed the swarm skill and its routing entry.",
+    "url": "https://github.com/prathamdby/skills/pull/80"
   },
   {
-    "date": "Dec 20, 2026",
-    "iso": "2026-12-20T01:09:59+05:30",
-    "message": "Pinned Vercel builds to CI’s Bun version and added a test to keep them in sync.",
-    "url": "https://github.com/prathamdby/skills/pull/82"
+    "date": "Dec 16, 2026",
+    "iso": "2026-12-16T13:07:59+05:30",
+    "message": "Renamed t3-swarm to swarm and generalized its orchestration.",
+    "url": "https://github.com/prathamdby/skills/pull/79"
   },
   {
-    "date": "Dec 20, 2026",
-    "iso": "2026-12-20T00:59:28+05:30",
-    "message": "Added checks for site files, catalog retries, pager focus and changelog dates.",
-    "url": "https://github.com/prathamdby/skills/pull/81"
+    "date": "Dec 13, 2026",
+    "iso": "2026-12-13T14:57:19+05:30",
+    "message": "Named every required sibling path in the fix-pr stop rule.",
+    "url": "https://github.com/prathamdby/skills/pull/78"
   }
 ]
