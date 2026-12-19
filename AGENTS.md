@@ -37,11 +37,13 @@ Put `---` on line 1, use spaces only (never tabs), avoid unquoted colons in sing
 
 ## Site changelog and merge requirements
 
-Every project change must appear in the site’s “What’s new” changelog in the same PR. Update `site/src/changes.json` with a short past-tense description, matching display and ISO dates, and a link to the PR or commit. Keep the three newest entries, newest first.
+Put a change in the site’s “What’s new” changelog only when it is tied directly to a skill: adding, removing, renaming, or changing one under `skills/`. Site, tooling, docs, manifest-only, and CI changes get no entry. A PR that updates a skill and the site records only the skill change.
+
+Update `site/src/changes.json` in the same PR with a short past-tense description, matching display and ISO dates, and a link to the PR or commit. Keep the three newest skill changes, newest first.
 
 The site must build its skill list automatically from every `skills/<category>/<name>/SKILL.md` file. Never maintain a second list by hand. After adding, removing or renaming a skill, run `bun run build` from `site/` and check the built explorer against the source files. New names must appear and removed or replaced names must disappear.
 
-Do not merge a PR if the changelog is missing the change or the site’s skill list does not match the repository.
+Do not merge a PR that changes a skill if the changelog entry is missing. Do not merge any PR if the site’s skill list does not match the repository.
 
 ## Before committing
 

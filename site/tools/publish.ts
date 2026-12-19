@@ -48,7 +48,7 @@ export function publish(): Plugin {
       site = siteConfig(process.env, build ? "http://127.0.0.1:4173" : "http://localhost:5173");
       if (build && !site.indexable)
         config.logger.warn(
-          "Non-indexable build. Use SITE_URL or Vercel production variables for a public release.",
+          "Non-indexable build. Use a Vercel production build or set SITE_URL for a public release.",
         );
     },
     buildStart() {

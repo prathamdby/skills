@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readSources } from "../tools/catalog";
 import { documents, rawPath, resources, siteConfig } from "../tools/discovery";
+import { productionOrigin } from "../site.config";
 import changes from "../src/changes.json";
 import { methods } from "../src/methods";
 import { repo, skillPath } from "../src/links";
@@ -16,7 +17,8 @@ test("the three newest changes pair local dates with commit or pull request link
   expect(changes).toHaveLength(3);
   const display = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
   let previous = Infinity;
-  for (const { date, iso, url } of changes) {
+  for (const { date, iso, message, url } of changes) {
+    expect(message.trim().length).toBeGreaterThan(0);
     expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
     const timestamp = Date.parse(iso);
     expect(timestamp).toBeLessThan(previous);
@@ -42,22 +44,28 @@ test("Vercel installs the same Bun package as CI and builds the site into dist",
   expect(hosting.outputDirectory).toBe("dist");
 });
 
-test("only a configured production origin is indexable", () => {
+test("Vercel builds use the pinned production origin and previews stay non-indexable", () => {
+  expect(productionOrigin).toBe("https://skills-prathamdby.vercel.app");
   expect(siteConfig({}, local)).toEqual({ origin: local, indexable: false });
   expect(siteConfig({ SITE_URL: origin + "/" }, local)).toEqual(site);
+  expect(siteConfig({ VERCEL: "1", VERCEL_ENV: "production" }, local)).toEqual({
+    origin: productionOrigin,
+    indexable: true,
+  });
   expect(
     siteConfig(
-      { VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "skills.example.org" },
+      {
+        VERCEL: "1",
+        VERCEL_ENV: "production",
+        VERCEL_PROJECT_PRODUCTION_URL: "skills-nine-gold.vercel.app",
+        SITE_URL: "https://stale.example.org",
+      },
       local,
     ),
-  ).toEqual(site);
+  ).toEqual({ origin: productionOrigin, indexable: true });
   expect(
-    siteConfig(
-      { VERCEL_ENV: "preview", SITE_URL: origin, VERCEL_URL: "random.example.org" },
-      local,
-    ),
-  ).toEqual({ ...site, indexable: false });
-  expect(() => siteConfig({ VERCEL_ENV: "production" }, local)).toThrow("SITE_URL");
+    siteConfig({ VERCEL: "1", VERCEL_ENV: "preview", VERCEL_URL: "random.example.org" }, local),
+  ).toEqual({ origin: productionOrigin, indexable: false });
   for (const url of [
     "http://example.org",
     origin + "/path",

@@ -284,7 +284,7 @@ The reading pane shows category and “View SKILL.md”, slash heading, summary,
 
 ### ChangeRow
 
-`Changes` reads [changes.json](src/changes.json). The Doop fields `date`, `timestamp`, `message` and `url` correspond to `date`, `iso`, `message` and `url` in the file. All four must refer to the same commit. “View history” links to the collection’s history rather than a particular change.
+`Changes` reads [changes.json](src/changes.json). The Doop fields `date`, `timestamp`, `message` and `url` correspond to `date`, `iso`, `message` and `url` in the file. All four must refer to the same skill change. “View history” links to the collection’s history rather than a particular change.
 
 The full row is a link. Use `114px 1fr 18px` columns, `16px` gaps and at least `68px` height. Separate adjacent rows with a rule. On compact screens the muted date spans both columns above the message and arrow.
 
@@ -401,5 +401,5 @@ Keep Brotli sizes within `150,000` bytes of cold JavaScript, `50,000` bytes of r
 - [Diagram.tsx](src/Diagram.tsx), [Pixels.tsx](src/Pixels.tsx), [Icon.tsx](src/Icon.tsx) and [icons.json](src/icons.json): decorative layers, repeating pattern, mark, glyph renderer and paths.
 - [ScrollArea.tsx](src/ScrollArea.tsx) imports [scroll-area.css](src/styles/scroll-area.css) separately. The route owns one document indicator.
 - [index.css](src/styles/index.css) loads [tokens](src/styles/tokens.css), [base](src/styles/base.css), directory, installer, explorer and [motion](src/styles/motion.css) in that order, then declares the fonts. Check the cascade before adding overrides.
-- [copy.json](src/copy.json) and [changes.json](src/changes.json): optional skill wording and curated commit highlights. Neither determines catalog membership.
+- [copy.json](src/copy.json) and [changes.json](src/changes.json): optional skill wording and curated skill change highlights. Neither determines catalog membership.
 - [Catalog unit tests](tests/catalog.test.ts), [browser flows](e2e/catalog.spec.ts), [scrollbar tests](e2e/scroll-area.spec.ts), [budget](tools/budget.ts) and [measurements](tools/measure.ts): executable checks for the contracts above.
