@@ -1,0 +1,20 @@
+[
+  {
+    "date": "Dec 18, 2026",
+    "iso": "2026-12-18T17:54:22Z",
+    "message": "Removed /swarm from the collection.",
+    "url": "https://github.com/prathamdby/skills/commit/55ce05687145b8ab6b6ec8000f350c2102bb5ca0"
+  },
+  {
+    "date": "Dec 12, 2026",
+    "iso": "2026-12-12T03:12:08Z",
+    "message": "Made /autoplan name specific choices in its drafts.",
+    "url": "https://github.com/prathamdby/skills/commit/b51b038b0ab0290bbc7e7cd28510d9c519138d61"
+  },
+  {
+    "date": "Dec 12, 2026",
+    "iso": "2026-12-12T02:56:47Z",
+    "message": "Fixed overlapping link filters in /make-pr.",
+    "url": "https://github.com/prathamdby/skills/commit/0535e47dd2d83ad02573441ff7625e2729974e97"
+  }
+]

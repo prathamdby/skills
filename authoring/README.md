@@ -39,7 +39,7 @@ Because this repository keeps zero helper scripts, fragile multi-step operations
 
 ## Deterministic pre-commit checks
 
-Run this read-only verification command from the repository root before every commit to enforce pure Markdown, required manifests and parity, README links and sections, `prath-mode` routing and workflow order, strict YAML frontmatter, and internal links:
+Run this read-only verification command from the repository root before every commit to enforce pure Markdown, required manifests and parity, README links and sections, `prath-mode` routing and workflow order, strict YAML frontmatter, and internal links. The website and its CI workflow have separate [site checks](../site/README.md).
 
 ```bash
 python3 - <<'PY'
@@ -97,9 +97,17 @@ for req in sorted(required_files):
         errors.append(f"missing required file: {req}")
 
 parsed_jsons = {}
-for p in sorted(root.rglob("*")):
+def package_files():
+    for child in root.iterdir():
+        if child.name in {".git", "site"}:
+            continue
+        yield child
+        if child.is_dir():
+            yield from child.rglob("*")
+
+for p in sorted(package_files()):
     rel = p.relative_to(root)
-    if ".git" in rel.parts:
+    if rel == Path(".github/workflows/site.yml"):
         continue
     if p.is_dir():
         if p.name in ("scripts", "playbooks"):
@@ -134,7 +142,7 @@ for p in sorted(root.rglob("*")):
 
 # 2. Plugin manifest parity and path checks
 skill_files = sorted(root.glob("skills/*/*/SKILL.md"))
-disk_dirs = sorted("./" + str(p.relative_to(root).parent) for p in skill_files)
+disk_dirs = sorted("./" + p.relative_to(root).parent.as_posix() for p in skill_files)
 claude_path = Path(".claude-plugin/marketplace.json")
 if claude_path in parsed_jsons:
     claude_m = parsed_jsons[claude_path]
@@ -191,7 +199,7 @@ if readme_path.is_file():
         errors.append("README missing ## Reference section")
     else:
         ref_paths = sorted(re.findall(r"\]\((\./skills/[^)\s]+/SKILL\.md)\)", ref_match.group(1)))
-        want_refs = sorted("./" + str(sf.relative_to(root)) for sf in skill_files)
+        want_refs = sorted("./" + sf.relative_to(root).as_posix() for sf in skill_files)
         if ref_paths != want_refs:
             errors.append(f"README Reference mismatch: got {ref_paths}, want {want_refs}")
 

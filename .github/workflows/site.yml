@@ -1,0 +1,50 @@
+name: Skills site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "skills/**/*.md", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", "skills/**/*.md", ".github/workflows/site.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Bun 1.4.5 Canary
+        run: |
+          npm install --prefix "$RUNNER_TEMP/runtime" bun@1.4.4-canary.20261118.1
+          echo "$RUNNER_TEMP/runtime/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Verify site
+        run: |
+          [[ "$(bun --revision)" == 1.4.5-canary.1+* ]]
+          bun ci
+          bun lint
+          bun fmt --check
+          bun check
+          bun test
+          bun run build
+      - name: Check new React findings
+        if: github.event_name == 'pull_request'
+        run: bun run doctor --base "${{ github.event.pull_request.base.sha }}"
+      - name: Exercise both renderers and enforce Brotli budgets
+        run: |
+          bun run playwright install --with-deps chromium
+          bun run e2e
+          bun run build:dom
+          RENDERER=dom bun run e2e
+          bun tools/measure.ts --compare

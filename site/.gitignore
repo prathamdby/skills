@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-dom/
+.tanstack/
+test-results/
+visual-results/
+playwright-report/
+*.json.gz
+.env*.local

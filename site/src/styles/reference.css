@@ -1,0 +1,129 @@
+.static-install {
+  font-size: var(--atlas-text-ui);
+}
+.static-install label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--atlas-space-xs);
+  min-height: var(--atlas-space-target);
+  cursor: pointer;
+  font-weight: var(--atlas-weight-medium);
+}
+.static-install p {
+  font-size: var(--atlas-text-label);
+  line-height: 1.45;
+}
+/* Reserve the same space as the enhanced installer, including the copy target.
+   Without :has(), all three methods remain readable in normal flow. */
+@supports selector(:has(*)) {
+  .static-install {
+    display: grid;
+    gap: 5px var(--atlas-space-lg);
+  }
+  .static-install .snippet {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .static-install .snippet::after {
+    content: "";
+    flex: none;
+    width: var(--atlas-space-target);
+    height: var(--atlas-space-target);
+  }
+  .static-install p {
+    grid-area: 3 / 1 / 4 / -1;
+    margin-top: 5px;
+    padding-inline: var(--atlas-space-sm);
+  }
+  .static-install label:has(input:not(:checked)) + .snippet,
+  .static-install label:has(input:not(:checked)) + .snippet + p {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) {
+  .static-install {
+    font-size: var(--atlas-text-label);
+    column-gap: var(--atlas-space-sm);
+  }
+  .static-install p {
+    font-size: var(--atlas-text-caption);
+  }
+}
+.reference {
+  max-width: var(--atlas-max-page);
+  margin: auto;
+  border-inline: 1px solid var(--atlas-rule);
+}
+.reference .atlas-nav span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--atlas-muted);
+  text-align: right;
+}
+.reference article,
+#explore.reference-list {
+  padding: clamp(28px, 4.1vw, 58px) 4.6%;
+}
+.reference article {
+  max-width: 84ch;
+  margin: auto;
+}
+.reference article h1 {
+  font: var(--atlas-weight-medium) clamp(28px, 4vw, 46px)/1.2 var(--atlas-mono);
+  letter-spacing: var(--atlas-track-command);
+  margin-block: var(--atlas-space-lg);
+  overflow-wrap: anywhere;
+}
+.reference article h2,
+.reference-list h2 {
+  font: var(--atlas-weight-medium) var(--atlas-text-title)/1.2 var(--atlas-sans);
+  letter-spacing: var(--atlas-track-heading);
+}
+.reference article h2 {
+  display: block;
+  margin: var(--atlas-space-xxl) 0 var(--atlas-space-md);
+}
+.reference article a,
+.reference-list a,
+.reference nav:last-child a {
+  color: var(--atlas-action);
+}
+.reference article > a {
+  display: flex;
+  justify-content: start;
+}
+.reference article p a {
+  display: inline;
+}
+.reference-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28ch), 1fr));
+  gap: var(--atlas-space-lg) var(--atlas-space-xl);
+  padding: 0;
+  margin-top: var(--atlas-space-lg);
+  list-style: none;
+}
+.reference-list li a {
+  justify-content: start;
+  font: var(--atlas-weight-medium) var(--atlas-text-ui) var(--atlas-mono);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.reference-list p {
+  font-size: var(--atlas-text-ui);
+}
+.reference nav:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--atlas-space-sm);
+  padding: var(--atlas-space-lg) 4.6%;
+  font-size: var(--atlas-text-label);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reference article a:hover,
+  .reference-list a:hover,
+  .reference nav:last-child a:hover,
+  .static-install label:hover {
+    text-decoration: underline;
+  }
+}

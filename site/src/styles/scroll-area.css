@@ -1,0 +1,91 @@
+.scroll-probe {
+  position: fixed;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  width: 100px;
+  height: 100px;
+  overflow: scroll;
+  contain: strict;
+}
+
+.scroll-track {
+  display: none;
+}
+
+@media (forced-colors: none) {
+  html[data-scroll-area] {
+    scrollbar-width: none;
+  }
+  html[data-scroll-area]::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-track {
+    position: fixed;
+    z-index: 1;
+    inset: 0 0 0 auto;
+    display: block;
+    width: var(--atlas-space-lg);
+    border-block: 3px solid transparent;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    color: var(--atlas-scroll-ink);
+  }
+  .scroll-track:not([data-overflow]) {
+    visibility: hidden;
+  }
+  .scroll-track[data-overflow]:is(:not([data-overlay]), [data-scrolling], [data-dragging]) {
+    opacity: 1;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .scroll-track::before,
+  .scroll-thumb {
+    position: absolute;
+    top: 0;
+    right: 3px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .scroll-track::before {
+    content: "";
+    bottom: 0;
+    width: var(--atlas-space-sm);
+    background-color: color-mix(in srgb, currentColor var(--track-alpha, 0%), transparent);
+  }
+  .scroll-thumb {
+    width: var(--thumb-width, var(--atlas-space-xs));
+    background-color: color-mix(in srgb, currentColor var(--thumb-alpha, 40%), transparent);
+    will-change: transform;
+  }
+  .scroll-track[data-overlay] {
+    --thumb-alpha: 30%;
+  }
+  .scroll-track[data-dragging] {
+    --track-alpha: 6%;
+    --thumb-width: var(--atlas-space-sm);
+    --thumb-alpha: 60%;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .scroll-track[data-overflow] {
+      pointer-events: auto;
+    }
+    .scroll-track:hover {
+      --track-alpha: 6%;
+      --thumb-width: var(--atlas-space-sm);
+      --thumb-alpha: 50%;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-track {
+      transition: opacity 200ms;
+    }
+    .scroll-track::before,
+    .scroll-thumb {
+      transition:
+        width var(--duration-fast),
+        background-color var(--duration-fast);
+    }
+  }
+}
