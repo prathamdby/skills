@@ -2,8 +2,8 @@
   {
     "date": "Dec 20, 2026",
     "iso": "2026-12-20T01:09:59+05:30",
-    "message": "Pinned Vercel builds to the same Bun version as CI.",
-    "url": "https://github.com/prathamdby/skills/commit/ad6f6d439783b37bb457a7dc452c70d75ba392b6"
+    "message": "Pinned Vercel builds to CI’s Bun version and added a test to keep them in sync.",
+    "url": "https://github.com/prathamdby/skills/pull/82"
   },
   {
     "date": "Dec 20, 2026",
