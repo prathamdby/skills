@@ -2,12 +2,13 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { productionOrigin } from "../site.config";
 import { skillPath, skillSource } from "../src/links";
 import { readSources } from "../tools/catalog";
 import { documents, excerpt, siteConfig } from "../tools/discovery";
 import { routeMeta } from "../tools/seo";
 
-const origin = "https://skills-prathamdby.vercel.app";
+const origin = productionOrigin;
 const local = "http://localhost:4173";
 const site = { origin, indexable: true };
 
