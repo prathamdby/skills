@@ -17,7 +17,8 @@ test("the three newest changes pair local dates with commit or pull request link
   expect(changes).toHaveLength(3);
   const display = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
   let previous = Infinity;
-  for (const { date, iso, url } of changes) {
+  for (const { date, iso, message, url } of changes) {
+    expect(message.trim().length).toBeGreaterThan(0);
     expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
     const timestamp = Date.parse(iso);
     expect(timestamp).toBeLessThan(previous);
