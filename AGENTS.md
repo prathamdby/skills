@@ -35,6 +35,14 @@ Put `---` on line 1, use spaces only (never tabs), avoid unquoted colons in sing
 - **`description`:** This is the only text agent runtimes load before deciding whether to activate a skill, and models often bypass skills when built-in git or shell tools feel enough. Front-load what the skill does and the user goal in the first sentence, use imperative trigger phrasing ("Use whenever...") with natural everyday user words rather than internal jargon, be slightly pushy where models tend to run raw git or `gh` commands directly, and add a crisp negative boundary ("Do not use for... (use X)") against overlapping sibling clusters (like `gh` versus `fix-pr` versus `make-pr`, `commit` versus `deslop`, or `recon` versus `box`). Aim for roughly 250 to 500 characters (hard cap 1024), use a YAML folded block scalar (`description: >`), and never put raw angle brackets like `<branch>` in `description` (hosts HTML-escape them in listings).
 - **User-only skills:** When `disable-model-invocation: true` is set, write a short plain human-facing summary with trigger clauses stripped.
 
+## Site changelog and merge requirements
+
+Every project change must appear in the site’s “What’s new” changelog in the same PR. Update `site/src/changes.json` with a short past-tense description, matching display and ISO dates, and a link to the PR or commit. Keep the three newest entries, newest first.
+
+The site must build its skill list automatically from every `skills/<category>/<name>/SKILL.md` file. Never maintain a second list by hand. After adding, removing or renaming a skill, run `bun run build` from `site/` and check the built explorer against the source files. New names must appear and removed or replaced names must disappear.
+
+Do not merge a PR if the changelog is missing the change or the site’s skill list does not match the repository.
+
 ## Before committing
 
 Run the deterministic verification command in `authoring/README.md` and confirm every touched skill passes all five checks:

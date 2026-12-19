@@ -1,0 +1,152 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+}
+body {
+  background: var(--atlas-ground);
+  color: var(--atlas-ink);
+  font: 400 var(--atlas-text-lead)/1.5 var(--atlas-sans);
+  overflow-wrap: break-word;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+h1,
+h2,
+h3 {
+  scroll-margin-top: var(--atlas-space-xl);
+  text-wrap: balance;
+  font-weight: var(--atlas-weight-medium);
+  letter-spacing: var(--atlas-track-heading);
+  line-height: var(--atlas-leading-tight);
+}
+p,
+small {
+  text-wrap: pretty;
+}
+a {
+  text-underline-position: from-font;
+  text-decoration-skip-ink: auto;
+}
+svg[aria-hidden="true"] {
+  pointer-events: none;
+}
+button,
+a,
+input {
+  touch-action: manipulation;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--atlas-space-sm);
+  border: 0;
+  background: none;
+  text-decoration: none;
+  padding: 0;
+  min-height: var(--atlas-space-target);
+}
+@media (hover: hover) and (pointer: fine) {
+  button:hover,
+  a:hover {
+    color: var(--atlas-action);
+  }
+}
+svg {
+  flex: none;
+  display: block;
+}
+:focus-visible {
+  outline: 2px solid var(--atlas-action);
+  outline-offset: 2px;
+}
+p,
+footer,
+.meta,
+.subtle,
+small,
+time {
+  color: var(--atlas-muted);
+}
+.meta,
+.snippet,
+.filters {
+  display: flex;
+  align-items: center;
+}
+.snippet {
+  background: var(--atlas-inset);
+  box-shadow:
+    inset 0 0 0 1px var(--atlas-rule),
+    0 1px 2px var(--atlas-depth);
+  border-radius: var(--atlas-r-prompt);
+  gap: 9px;
+  padding: 3px 3px 3px 15px;
+  align-items: flex-start;
+}
+code {
+  font: var(--atlas-text-label)/1.65 var(--atlas-mono);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  padding: 11px 0;
+  flex: 1;
+}
+code span,
+.empty button,
+.empty a {
+  color: var(--atlas-action);
+}
+#install,
+#explore,
+#changes {
+  scroll-margin-top: var(--atlas-space-xl);
+}
+#total,
+.range,
+time {
+  font-variant-numeric: tabular-nums;
+}
+.visual .diagram,
+.pixelmap,
+.pixelmap:after,
+footer:before {
+  pointer-events: none;
+}
+.diagram {
+  width: 100%;
+  align-self: center;
+}
+.meta a,
+.subtle,
+.foot-meta a,
+#back,
+.empty button {
+  white-space: nowrap;
+}
+.meta a svg,
+.subtle svg,
+.foot-meta a svg {
+  translate: 0 -1px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+button {
+  user-select: none;
+}

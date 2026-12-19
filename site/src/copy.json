@@ -1,0 +1,67 @@
+{
+  "autoplan": {
+    "summary": "Turn a brief into a plan based on the repo.",
+    "example": "Plan keyboard navigation for search results.",
+    "outcome": "An initial plan with implementation steps and checks."
+  },
+  "box": {
+    "summary": "Answer questions from another repo’s source.",
+    "example": "How does tanstack/query cancel a request?",
+    "outcome": "An explanation with file paths and line numbers."
+  },
+  "commit": {
+    "summary": "Commit only the changes you choose.",
+    "example": "Commit the search fix and its tests. Leave the style edits out.",
+    "outcome": "A local commit with a description of what actually changed."
+  },
+  "deslop": {
+    "summary": "Simplify a diff without changing behavior.",
+    "example": "Clean up the search hook. Keep its public API intact.",
+    "outcome": "A smaller diff that preserves existing behavior."
+  },
+  "fix-pr": {
+    "summary": "Resolve PR feedback and fix failing checks.",
+    "example": "Fix the failing checks on this branch and resolve the review feedback.",
+    "outcome": "Tested changes pushed to the branch and replies on the relevant threads."
+  },
+  "gh": {
+    "summary": "Read PR threads, diagnose CI or post a reply.",
+    "example": "Why did CI fail on this PR? Don’t change any files.",
+    "outcome": "A diagnosis based on the workflow logs."
+  },
+  "handoff": {
+    "summary": "Save your place for the next session.",
+    "example": "Save the decisions, test results and open questions from this session.",
+    "outcome": "A compact handoff file with sensitive values removed."
+  },
+  "make-pr": {
+    "summary": "Open or update a PR from committed changes.",
+    "example": "Open a draft PR for this branch. Explain how the regression test works.",
+    "outcome": "A pull request that describes the branch diff."
+  },
+  "peer-review": {
+    "summary": "Find gaps in a plan or diff before you build.",
+    "example": "Review the search plan. What happens if I clear the field while a request is running?",
+    "outcome": "A ship, fix or rework verdict, with findings ranked by impact. No files change."
+  },
+  "prath-mode": {
+    "summary": "Choose the right skills for a goal.",
+    "example": "Plan a new search screen and have the plan reviewed before we start.",
+    "outcome": "An ordered workflow with the next skill to run."
+  },
+  "recon": {
+    "summary": "Map a codebase or read a saved map.",
+    "example": "Trace a search request from the input to the database.",
+    "outcome": "A map of the relevant files, entry points and data flow."
+  },
+  "restate": {
+    "summary": "Get a plain-language recap and open decisions.",
+    "example": "Summarize the options. What do you need me to decide?",
+    "outcome": "A short recap with any remaining decisions."
+  },
+  "use-skill": {
+    "summary": "Run a skill from GitHub without installing it.",
+    "example": "prathamdby/skills@main:skills/engineering/recon/SKILL.md",
+    "outcome": "The skill runs from a pinned revision. Temporary files are removed afterward."
+  }
+}

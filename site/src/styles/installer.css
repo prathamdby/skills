@@ -1,0 +1,183 @@
+.install-box {
+  margin-top: var(--atlas-space-xl);
+  max-width: var(--atlas-max-install);
+}
+#how {
+  margin-top: 10px;
+  font-size: var(--atlas-text-label);
+  line-height: 1.45;
+  min-height: 1.45em;
+}
+@media (max-width: 760px) {
+  .install-box {
+    margin-top: 15px;
+    max-width: none;
+  }
+  #how {
+    font-size: var(--atlas-text-caption);
+  }
+}
+
+.installer {
+  padding: 6px;
+  box-shadow:
+    0 0 0 1px var(--atlas-shell-line),
+    0 2px 4px var(--atlas-depth),
+    0 8px 20px var(--atlas-ambient);
+  background: var(--atlas-raised);
+  border-radius: var(--atlas-r-shell);
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 5px 2px;
+}
+.tabs button {
+  min-width: 40px;
+  padding: 0 14px;
+  border-radius: var(--atlas-r-tab);
+  color: var(--atlas-muted);
+  font-size: var(--atlas-text-ui);
+  font-weight: var(--atlas-weight-medium);
+  white-space: nowrap;
+  text-decoration-skip-ink: auto;
+  text-underline-position: from-font;
+  position: relative;
+  isolation: isolate;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--atlas-ink);
+  font-weight: var(--atlas-weight-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabs button:hover {
+    color: var(--atlas-ink);
+  }
+}
+.tabs button[aria-pressed="true"]:before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: var(--atlas-r-tab);
+  background: var(--atlas-active);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--atlas-active-line),
+    0 1px 2px var(--atlas-depth),
+    0 2px 5px var(--atlas-ambient);
+}
+.installer .snippet {
+  align-items: center;
+  padding: var(--atlas-space-sm) var(--atlas-space-xs) var(--atlas-space-sm) 17px;
+  background: var(--atlas-ground);
+  border: 0;
+  border-radius: var(--atlas-r-well);
+  gap: var(--atlas-space-sm);
+}
+.installer .copy {
+  color: var(--atlas-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .installer .copy:hover {
+    background: var(--atlas-hover);
+  }
+}
+.installer .commands {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.commands code {
+  grid-area: 1/1;
+}
+.commands code[aria-hidden="true"] {
+  visibility: hidden;
+}
+.installer code {
+  padding: 0;
+  font-size: clamp(12px, 1.08vw, var(--atlas-text-label));
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .installer .snippet {
+    padding-left: 10px;
+    gap: 2px;
+  }
+  .installer code {
+    font-size: var(--atlas-text-caption);
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tabs button {
+    font-size: var(--atlas-text-label);
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .tabs button {
+    padding-inline: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs button {
+    transition: scale 200ms ease-out;
+  }
+  .tabs button:active {
+    scale: 0.97;
+  }
+}
+.copy {
+  display: inline-grid;
+  place-items: center;
+  isolation: isolate;
+  width: 44px;
+  flex: none;
+  border-radius: var(--atlas-r-row);
+  position: relative;
+  color: var(--atlas-muted);
+}
+.copy[data-copied] svg {
+  color: var(--atlas-action);
+}
+.copy .feedback:empty {
+  display: none;
+}
+.copy .feedback {
+  pointer-events: none;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: var(--atlas-ink);
+  color: var(--atlas-ground);
+  font-size: var(--atlas-text-caption);
+  border-radius: var(--atlas-r-row);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.copy svg {
+  grid-area: 1/1;
+  pointer-events: none;
+}
+.copy svg:last-of-type,
+.copy[data-copied] svg:first-of-type {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+.copy[data-copied] svg:last-of-type {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+  color: var(--atlas-action);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy svg {
+    transition:
+      opacity 160ms ease-out,
+      scale 160ms ease-out,
+      filter 160ms ease-out;
+  }
+}
