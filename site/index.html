@@ -12,29 +12,35 @@
     <script>
       (function () {
         var root = document.documentElement;
+        function fail() {
+          root.toggleAttribute("data-load-failed", true);
+          root.removeAttribute("data-scroll-area");
+          var track = document.querySelector(".scroll-track");
+          var handle = track && track.querySelector(".scroll-thumb");
+          if (!track || !handle) return;
+          track.removeAttribute("data-boot");
+          track.removeAttribute("data-overflow");
+          track.removeAttribute("data-overlay");
+          handle.style.height = "";
+          handle.style.transform = "";
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (event.target && event.target.tagName === "SCRIPT") fail();
+            else if (event.target === window && !root.hasAttribute("data-app-ready")) fail();
+          },
+          true,
+        );
+        window.addEventListener("unhandledrejection", function () {
+          if (!root.hasAttribute("data-app-ready")) fail();
+        });
         if (
           document.compatMode !== "CSS1Compat" ||
           !CSS.supports("color", "color-mix(in srgb, currentColor, transparent)")
         )
           return;
         root.toggleAttribute("data-scroll-area", true);
-        window.addEventListener(
-          "error",
-          function (event) {
-            if (!event.target || event.target.tagName !== "SCRIPT") return;
-            root.removeAttribute("data-scroll-area");
-            root.toggleAttribute("data-load-failed", true);
-            var track = document.querySelector(".scroll-track");
-            var handle = track && track.querySelector(".scroll-thumb");
-            if (!track || !handle) return;
-            track.removeAttribute("data-boot");
-            track.removeAttribute("data-overflow");
-            track.removeAttribute("data-overlay");
-            handle.style.height = "";
-            handle.style.transform = "";
-          },
-          true,
-        );
       })();
     </script>
     <style>

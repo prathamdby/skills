@@ -164,6 +164,24 @@ test.describe("initial document and performance budget", () => {
     ).toBeGreaterThan(0);
   });
 
+  test("shows the fallback when the entry module throws during evaluation", async ({ page }) => {
+    await page.route(/\/assets\/index-.*\.js$/, (route) =>
+      route.fulfill({ contentType: "text/javascript", body: 'throw new Error("entry failed");' }),
+    );
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-load-failed", "");
+    await expect(page.locator(".explorer-fallback")).toBeVisible();
+    await expect(page.locator("#explore .window")).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.hasAttribute("data-scroll-area")),
+    ).toBe(false);
+    const gutter = await page.evaluate(() => {
+      document.body.style.minHeight = "2000px";
+      return innerWidth - document.documentElement.clientWidth;
+    });
+    expect(gutter).toBeGreaterThan(0);
+  });
+
   test("restores the native scrollbar when the catalog request fails", async ({ page }) => {
     await page.route("**/catalog.json", (route) => route.fulfill({ status: 500 }));
     await page.goto("/");
@@ -195,6 +213,12 @@ test.describe("initial document and performance budget", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".pager")).toBeVisible();
     await expect(page.locator(".range")).toHaveText("1–5 of 7");
+    await expect(page.locator(".range .range-text")).toBeHidden();
+    expect(
+      await page
+        .locator("#explore .range")
+        .evaluate((el) => getComputedStyle(el, "::after").content),
+    ).toBe('"1–5 of 7"');
     await expect(page.locator("#explore .entry")).toHaveCount(5);
   });
 
@@ -209,6 +233,18 @@ test.describe("initial document and performance budget", () => {
     expect([...html.matchAll(/rel="preload"[^>]*as="font"/g)]).toHaveLength(3);
     expect(html).toContain('class="scroll-track"');
     expect(html).toContain('id="skill-query"');
+    const reference = await (await request.get("/skills/commit/")).text();
+    const fonts = [
+      ...reference.matchAll(
+        /<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin="anonymous"\/>/g,
+      ),
+    ].map((match) => match[1]);
+    expect(fonts).toHaveLength(3);
+    for (const href of fonts) {
+      const response = await request.get(href);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("font");
+    }
   });
 
   test("keeps cold-load layout shift near zero", async ({ page, context }) => {
@@ -277,5 +313,16 @@ test.describe("no-script fallback", () => {
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       ),
     ).toBe(true);
+  });
+
+  test("keeps the static install command visible on reference pages", async ({ page }) => {
+    await page.goto("/skills/commit/");
+    await expect(page.locator("#install code:visible")).toHaveText(
+      "npx skills@latest add prathamdby/skills",
+    );
+    await page.getByRole("radio", { name: "Codex", exact: true }).check();
+    await expect(page.locator("#install code:visible")).toHaveText(
+      "codex plugin marketplace add prathamdby/skills\ncodex plugin add skills@pratham-skills",
+    );
   });
 });

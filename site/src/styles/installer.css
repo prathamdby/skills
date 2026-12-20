@@ -182,7 +182,7 @@
   }
 }
 
-.commands code:not([data-active="true"]) {
+.live-install .commands code:not([data-active="true"]) {
   visibility: hidden;
 }
 .installer-fallback {
@@ -231,13 +231,19 @@
   .live-install #how {
     display: none;
   }
-  .live-install .installer .commands code {
+  .live-install .fallback-hint[data-method="0"] {
+    display: block;
+  }
+  .live-install:has(input:checked) .commands code {
     visibility: hidden !important;
   }
   .live-install:has(input[value="0"]:checked) .commands code[data-method="0"],
   .live-install:has(input[value="1"]:checked) .commands code[data-method="1"],
   .live-install:has(input[value="2"]:checked) .commands code[data-method="2"] {
     visibility: visible !important;
+  }
+  .live-install:has(input:checked) .fallback-hint {
+    display: none;
   }
   .live-install:has(input[value="0"]:checked) .fallback-hint[data-method="0"],
   .live-install:has(input[value="1"]:checked) .fallback-hint[data-method="1"],
@@ -253,13 +259,19 @@ html[data-load-failed] .live-install .installer .copy,
 html[data-load-failed] .live-install #how {
   display: none;
 }
-html[data-load-failed] .live-install .installer .commands code {
+html[data-load-failed] .live-install .fallback-hint[data-method="0"] {
+  display: block;
+}
+html[data-load-failed] .live-install:has(input:checked) .commands code {
   visibility: hidden !important;
 }
 html[data-load-failed] .live-install:has(input[value="0"]:checked) .commands code[data-method="0"],
 html[data-load-failed] .live-install:has(input[value="1"]:checked) .commands code[data-method="1"],
 html[data-load-failed] .live-install:has(input[value="2"]:checked) .commands code[data-method="2"] {
   visibility: visible !important;
+}
+html[data-load-failed] .live-install:has(input:checked) .fallback-hint {
+  display: none;
 }
 html[data-load-failed] .live-install:has(input[value="0"]:checked) .fallback-hint[data-method="0"],
 html[data-load-failed] .live-install:has(input[value="1"]:checked) .fallback-hint[data-method="1"],

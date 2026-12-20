@@ -42,6 +42,7 @@ flushSync(() => {
     </QueryClientProvider>,
   );
 });
+document.documentElement.toggleAttribute("data-app-ready", true);
 
 const endpoint = import.meta.env.VITE_VITALS_ENDPOINT;
 if (endpoint && Math.random() < 0.1) {
