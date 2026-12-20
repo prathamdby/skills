@@ -1,6 +1,6 @@
 # Skills site
 
-Run commands from `site/` with Node 24 and Bun `1.4.5-canary.1`. The npm package `bun@1.4.4-canary.20261118.1` contains that runtime. Check `bun --revision` for `1.4.5-canary.1+4ce14ba8b`. Later packages labeled `1.4.5-canary` contain newer runtimes.
+Run commands from `site/` with Node 24 and Bun `1.5.0`. The npm package `bun@1.5.0` contains that runtime. Check `bun --revision` for `1.5.0+9749a871a`.
 
 ```sh
 bun ci

@@ -30,11 +30,20 @@ test("the three newest changes pair local dates with commit or pull request link
   }
 });
 
-test("Vercel installs the same Bun package as CI and builds the site into dist", () => {
+test("CI, Vercel and package.json pin the same Bun version and Vercel builds the site into dist", () => {
   const file = new URL("../../.github/workflows/site.yml", import.meta.url);
+  const workflow = readFileSync(file, "utf8");
   const bunPackage = /^\s*npm install\b[^#\r\n]* (bun@\d\S*)/m;
-  const pin = readFileSync(file, "utf8").match(bunPackage)?.[1];
+  const pin = workflow.match(bunPackage)?.[1];
   expect(pin).toBeDefined();
+  const runtimePin = /\[\[ "\$\(bun --revision\)" == ([^+\s]+)\+\* \]\]/;
+  const runtime = workflow.match(runtimePin)?.[1];
+  expect(runtime).toBeDefined();
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  expect(manifest.packageManager).toBe(`bun@${runtime}`);
+  expect(runtimePin.exec('[[ "$(bun --revision)" == 1.4.5-canary.1+* ]]')?.[1]).toBe(
+    "1.4.5-canary.1",
+  );
   const [install, ci] = hosting.installCommand.split(" && ");
   expect(install.match(bunPackage)?.[1]).toBe(pin);
   const prefix = install.match(/--prefix (\S+)/)?.[1];
