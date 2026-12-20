@@ -63,7 +63,7 @@ Two details come from the implementation rather than the Doop token export: the 
 
 ### Families and tokens
 
-[index.css](src/styles/index.css) declares local Latin WOFF2 faces with `font-display: swap`. DM Sans is variable from 100 to 1000. IBM Plex Mono ships at 400 and 500. `index.html` preloads DM Sans. Keep the font licences in `public/`.
+[index.css](src/styles/index.css) declares local Latin WOFF2 faces with `font-display: block`. DM Sans is variable from 100 to 1000. IBM Plex Mono ships at 400 and 500. `index.html` preloads DM Sans and both IBM Plex Mono faces. Keep the font licences in `public/`.
 
 - `--atlas-sans`: `"DM Sans", sans-serif`. Use for explanations, headings, navigation, labels and feedback.
 - `--atlas-mono`: `"IBM Plex Mono", monospace`. Use for literal commands, code, the slash key and the filename on the drawing.
@@ -391,7 +391,7 @@ Keep Brotli sizes within `150,000` bytes of cold JavaScript, `50,000` bytes of r
 
 ## File map
 
-- [index.html](index.html) and [main.tsx](src/main.tsx): viewport, colour, preloads, no-script fallback, app root, router, error state and optional Web Vitals.
+- [index.html](index.html) and [main.tsx](src/main.tsx): viewport, colour, preloads, inline scrollbar boot, no-script fallback, app root, router, error state and optional Web Vitals.
 - [vite.config.ts](vite.config.ts), [root route](src/routes/__root.tsx) and [home route](src/routes/index.tsx): renderer selection, extraction, code splitting, catalog loading and page scrollbar boundary. Do not hand-edit `src/routeTree.gen.ts`.
 - [tools/catalog.ts](tools/catalog.ts) reads the skill sources. [tools/publish.ts](tools/publish.ts) serves and builds the directory, [reference pages](tools/pages.tsx), [reference styles](src/styles/reference.css) and [discovery files](tools/discovery.ts). [src/catalog.ts](src/catalog.ts) fetches `/catalog.json` with a 60-second stale time and owns matching and page calculations. Do not edit generated files.
 - [tools/share.ts](tools/share.ts) renders the 1200 × 630 [social preview](public/og-image.png) from the built hero. Keep the count out of the image so catalog changes do not date it. See [release instructions](README.md#release) for canonical origins and crawl settings.
@@ -399,7 +399,7 @@ Keep Brotli sizes within `150,000` bytes of cold JavaScript, `50,000` bytes of r
 - [methods.ts](src/methods.ts), [Installer.tsx](src/Installer.tsx) and [installer.css](src/styles/installer.css): method data, command well, shared copy control and feedback.
 - [Explorer.tsx](src/Explorer.tsx) and [explorer.css](src/styles/explorer.css): query, filters, rows, pager, detail, empty states, keyboard handling and field composition.
 - [Diagram.tsx](src/Diagram.tsx), [Pixels.tsx](src/Pixels.tsx), [Icon.tsx](src/Icon.tsx) and [icons.json](src/icons.json): decorative layers, repeating pattern, mark, glyph renderer and paths.
-- [ScrollArea.tsx](src/ScrollArea.tsx) imports [scroll-area.css](src/styles/scroll-area.css) separately. The route owns one document indicator.
-- [index.css](src/styles/index.css) loads [tokens](src/styles/tokens.css), [base](src/styles/base.css), directory, installer, explorer and [motion](src/styles/motion.css) in that order, then declares the fonts. Check the cascade before adding overrides.
+- [ScrollArea.tsx](src/ScrollArea.tsx) owns the document indicator, and [index.html](index.html) boots the same custom bar before first paint. The route owns one document indicator.
+- [index.css](src/styles/index.css) loads [tokens](src/styles/tokens.css), [base](src/styles/base.css), directory, installer, explorer, [motion](src/styles/motion.css) and [scroll-area](src/styles/scroll-area.css) in that order, then declares the fonts. Check the cascade before adding overrides.
 - [copy.json](src/copy.json) and [changes.json](src/changes.json): optional skill wording and curated skill change highlights. Neither determines catalog membership.
 - [Catalog unit tests](tests/catalog.test.ts), [browser flows](e2e/catalog.spec.ts), [scrollbar tests](e2e/scroll-area.spec.ts), [budget](tools/budget.ts) and [measurements](tools/measure.ts): executable checks for the contracts above.

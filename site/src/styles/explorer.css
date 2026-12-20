@@ -475,12 +475,22 @@ kbd {
     display: none;
   }
 }
+.explorer-fallback {
+  display: none;
+}
 @media (scripting: none) {
   #explore > .pixelmap,
   #explore > .window {
     display: none;
   }
-  #explore > noscript {
+  .explorer-fallback {
     display: block;
   }
+}
+html[data-load-failed] #explore > .pixelmap,
+html[data-load-failed] #explore > .window {
+  display: none;
+}
+html[data-load-failed] .explorer-fallback {
+  display: block;
 }

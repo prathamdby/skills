@@ -47,15 +47,12 @@ export function CopyAction({ install = false }: { install?: boolean }) {
 
 export function Installer() {
   const [active, setActive] = useState(methods[0]);
+  const live = typeof document !== "undefined";
   return (
     <div id="install" className="install-box live-install" role="group" aria-label="Install skills">
-      {typeof document === "undefined" && (
-        <noscript>
-          <div
-            className="static-install noscript-install"
-            role="radiogroup"
-            aria-label="Installation method"
-          >
+      {!live && (
+        <div className="installer-fallback" role="radiogroup" aria-label="Installation method">
+          <div className="fallback-methods">
             {methods.map(({ name }, index) => (
               <label key={name}>
                 <input type="radio" name="method" value={index} defaultChecked={index === 0} />
@@ -63,7 +60,12 @@ export function Installer() {
               </label>
             ))}
           </div>
-        </noscript>
+          {methods.map(({ hint }, index) => (
+            <p key={index} className="fallback-hint" data-method={index}>
+              {hint}
+            </p>
+          ))}
+        </div>
       )}
       <div className="installer">
         <div className="tabs" role="group" aria-label="Installation method">
@@ -81,7 +83,12 @@ export function Installer() {
         <div className="snippet">
           <div className="commands" role="status" aria-atomic="true">
             {methods.map((method, index) => (
-              <code key={method.name} data-method={index} aria-hidden={method !== active}>
+              <code
+                key={method.name}
+                data-method={index}
+                data-active={method === active ? "true" : undefined}
+                aria-hidden={live && method !== active ? true : undefined}
+              >
                 {method.command}
               </code>
             ))}

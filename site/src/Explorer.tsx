@@ -175,25 +175,23 @@ export function Explorer({ skills }: { skills: Skill[] }) {
   return (
     <section id="explore" aria-label="Skill explorer">
       {typeof document === "undefined" && (
-        <noscript>
-          <div className="reference-list">
-            <h2>Explore skills</h2>
-            {skills.length ? (
-              <ul>
-                {skills.map((skill) => (
-                  <li key={skill.name}>
-                    <a href={skillPath(skill.name)}>
-                      <Icon name={skill.name} />/{skill.name}
-                    </a>
-                    <p>{skill.summary}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <a href={guide}>No skills yet. Read the authoring guide.</a>
-            )}
-          </div>
-        </noscript>
+        <div className="reference-list explorer-fallback">
+          <h2>Explore skills</h2>
+          {skills.length ? (
+            <ul>
+              {skills.map((skill) => (
+                <li key={skill.name}>
+                  <a href={skillPath(skill.name)}>
+                    <Icon name={skill.name} />/{skill.name}
+                  </a>
+                  <p>{skill.summary}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <a href={guide}>No skills yet. Read the authoring guide.</a>
+          )}
+        </div>
       )}
       <Background />
       <div className="window">

@@ -29,7 +29,7 @@ Run `bun run doctor --base origin/main` for new React findings. Set `RENDERER=do
 
 ## Search and agent discovery
 
-`tools/publish.ts` takes one catalog snapshot for the entire build. `tools/pages.tsx` renders HTML for `/` and `/skills/<name>/` with canonical URLs, social metadata and JSON-LD. `tools/seo.ts` derives each skill route's title and description from its `SKILL.md` frontmatter and reads the canonical origin from [site.config.ts](site.config.ts). The initial page works without JavaScript. The client replaces the command list with the searchable explorer when ready. Its title opens the source on GitHub.
+`tools/publish.ts` takes one catalog snapshot for the entire build. `tools/pages.tsx` renders HTML for `/` and `/skills/<name>/` with canonical URLs, social metadata and JSON-LD. `tools/seo.ts` derives each skill route's title and description from its `SKILL.md` frontmatter and reads the canonical origin from [site.config.ts](site.config.ts). The home HTML prerenders the same explorer, installer and scrollbar markup the client mounts, with fallbacks for no-script and failed-script loads. Its title opens the source on GitHub.
 
 `tools/discovery.ts` generates the following files from that same snapshot:
 

@@ -1,8 +1,22 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { useLayoutEffect } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { routeTree } from "./routeTree.gen";
 import "./styles/index.css";
+
+function ErrorView() {
+  useLayoutEffect(() => {
+    document.documentElement.removeAttribute("data-scroll-area");
+  }, []);
+  return (
+    <main>
+      <h1>Couldn’t load skills</h1>
+      <button onClick={() => location.reload()}>Try again</button>
+    </main>
+  );
+}
 
 const queryClient = new QueryClient();
 const router = createRouter({
@@ -11,12 +25,7 @@ const router = createRouter({
   defaultPreload: "intent",
   defaultPreloadDelay: 50,
   defaultPreloadStaleTime: 0,
-  defaultErrorComponent: () => (
-    <main>
-      <h1>Couldn’t load skills</h1>
-      <button onClick={() => location.reload()}>Try again</button>
-    </main>
-  ),
+  defaultErrorComponent: ErrorView,
 });
 
 declare module "@tanstack/react-router" {
@@ -25,8 +34,8 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// Leave the readable HTML in place until both the route and its catalog are ready.
-void router.load().then(() => {
+await router.load();
+flushSync(() => {
   createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

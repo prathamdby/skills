@@ -23,6 +23,7 @@
           function (event) {
             if (!event.target || event.target.tagName !== "SCRIPT") return;
             root.removeAttribute("data-scroll-area");
+            root.toggleAttribute("data-load-failed", true);
             var track = document.querySelector(".scroll-track");
             var handle = track && track.querySelector(".scroll-thumb");
             if (!track || !handle) return;

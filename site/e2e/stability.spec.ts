@@ -133,6 +133,71 @@ for (const device of [
 test.describe("initial document and performance budget", () => {
   test.use({ viewport: { width: 1360, height: 844 } });
 
+  test("shows working skill links and installation choices when the app script fails", async ({
+    page,
+  }) => {
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-load-failed", "");
+    await expect(page.locator("#explore .window")).toBeHidden();
+    const fallback = page.locator(".explorer-fallback");
+    await expect(fallback).toBeVisible();
+    await expect(fallback.locator("li a").first()).toHaveAttribute("href", /^\/skills\//);
+    await expect(page.locator(".installer-fallback")).toBeVisible();
+    await expect(page.locator("#install .tabs")).toBeHidden();
+    await expect(page.locator("#how")).toBeHidden();
+    const command = page.locator("#install code:visible");
+    await expect(command).toHaveText("npx skills@latest add prathamdby/skills");
+    await expect(command).not.toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".fallback-hint:visible")).toHaveText(
+      "Run in your terminal to pick skills.",
+    );
+    await page.getByRole("radio", { name: "Claude Code", exact: true }).check();
+    await expect(command).toHaveText(
+      "/plugin marketplace add prathamdby/skills\n/plugin install skills@pratham-skills",
+    );
+    await expect(page.locator(".fallback-hint:visible")).toHaveText(
+      "Run each line in Claude Code.",
+    );
+    expect(
+      await page.evaluate(() => innerWidth - document.documentElement.clientWidth),
+    ).toBeGreaterThan(0);
+  });
+
+  test("restores the native scrollbar when the catalog request fails", async ({ page }) => {
+    await page.route("**/catalog.json", (route) => route.fulfill({ status: 500 }));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Couldn’t load skills" })).toBeVisible();
+    await expect(page.locator(".scroll-track")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.hasAttribute("data-scroll-area")),
+    ).toBe(false);
+    const gutter = await page.evaluate(() => {
+      document.body.style.minHeight = "2000px";
+      return innerWidth - document.documentElement.clientWidth;
+    });
+    expect(gutter).toBeGreaterThan(0);
+  });
+
+  test("hides a compact-only pager on wide screens and shows it at compact width", async ({
+    page,
+  }) => {
+    const skills = Array.from({ length: 7 }, (_, index) => ({
+      name: `skill-${index}`,
+      category: index < 5 ? "engineering" : "personal",
+      summary: `Skill ${index} summary.`,
+      example: `run ${index}`,
+    }));
+    await page.route("**/catalog.json", (route) => route.fulfill({ json: skills }));
+    await page.setViewportSize({ width: 761, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".pager")).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".pager")).toBeVisible();
+    await expect(page.locator(".range")).toHaveText("1–5 of 7");
+    await expect(page.locator("#explore .entry")).toHaveCount(5);
+  });
+
   test("keeps critical font and scrollbar styles in the initial document", async ({ request }) => {
     const html = await (await request.get("/")).text();
     const stylesheet = /<link rel="stylesheet"[^>]*href="([^"]+)"/.exec(html)?.[1];
@@ -180,5 +245,37 @@ test.describe("initial document and performance budget", () => {
       ),
     );
     expect(cls).toBeLessThan(0.0005);
+  });
+});
+
+test.describe("no-script fallback", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+
+  test("switches commands, hints, and accessible text with the installation radios", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator(".explorer-fallback li a").first()).toBeVisible();
+    await expect(page.locator("#explore .window")).toBeHidden();
+    await expect(page.locator(".installer-fallback")).toBeVisible();
+    const code = page.locator("#install code:visible");
+    await expect(code).toHaveText("npx skills@latest add prathamdby/skills");
+    await expect(code).not.toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".fallback-hint:visible")).toHaveText(
+      "Run in your terminal to pick skills.",
+    );
+    await page.getByRole("radio", { name: "Codex", exact: true }).check();
+    await expect(code).toHaveText(
+      "codex plugin marketplace add prathamdby/skills\ncodex plugin add skills@pratham-skills",
+    );
+    await expect(code).not.toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".fallback-hint:visible")).toHaveText(
+      "Run both lines in your terminal.",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
   });
 });
