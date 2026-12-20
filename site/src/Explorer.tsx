@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { filterSkills, results, type Skill } from "./catalog";
 import { Icon } from "./Icon";
 import { CopyAction } from "./Installer";
-import { external, guide, skillSource } from "./links";
+import { external, guide, skillPath, skillSource } from "./links";
 import { Pixels } from "./Pixels";
 
-const compactLayout = matchMedia("(max-width: 760px)");
+const compactQuery = "(max-width: 760px)";
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function Background() {
@@ -93,7 +93,9 @@ function focus(target: HTMLElement | null) {
 }
 
 export function Explorer({ skills }: { skills: Skill[] }) {
-  const [compact, setCompact] = useState(compactLayout.matches);
+  const [compact, setCompact] = useState(
+    () => typeof matchMedia !== "undefined" && matchMedia(compactQuery).matches,
+  );
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -109,6 +111,8 @@ export function Explorer({ skills }: { skills: Skill[] }) {
   const matches = filterSkills(skills, query, category);
   const { current, visible, start, size } = results(matches, selected, compact);
   const end = start + visible.length;
+  const narrow = results(matches, compact ? selected : "", true);
+  const narrowEnd = narrow.start + narrow.visible.length;
 
   function search(text: string, filter = category) {
     setQuery(text);
@@ -140,12 +144,13 @@ export function Explorer({ skills }: { skills: Skill[] }) {
   }
 
   useEffect(() => {
+    const layout = matchMedia(compactQuery);
     function resize() {
-      setCompact(compactLayout.matches);
+      setCompact(layout.matches);
       setOpen(false);
     }
-    compactLayout.addEventListener("change", resize);
-    return () => compactLayout.removeEventListener("change", resize);
+    layout.addEventListener("change", resize);
+    return () => layout.removeEventListener("change", resize);
   }, []);
 
   useEffect(() => {
@@ -169,6 +174,25 @@ export function Explorer({ skills }: { skills: Skill[] }) {
 
   return (
     <section id="explore" aria-label="Skill explorer">
+      {typeof document === "undefined" && (
+        <div className="reference-list explorer-fallback">
+          <h2>Explore skills</h2>
+          {skills.length ? (
+            <ul>
+              {skills.map((skill) => (
+                <li key={skill.name}>
+                  <a href={skillPath(skill.name)}>
+                    <Icon name={skill.name} />/{skill.name}
+                  </a>
+                  <p>{skill.summary}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <a href={guide}>No skills yet. Read the authoring guide.</a>
+          )}
+        </div>
+      )}
       <Background />
       <div className="window">
         <div className={open ? "workspace open" : "workspace"}>
@@ -245,12 +269,15 @@ export function Explorer({ skills }: { skills: Skill[] }) {
               ))}
               {!current && <Empty hasSkills={!!skills.length} reset={() => clear("")} />}
             </div>
-            {matches.length > size && (
-              <div className="pager">
+            {matches.length > 5 && (
+              <div className="pager" data-compact-only={matches.length <= 9 ? "" : undefined}>
                 <span
                   className="range"
                   role="status"
-                >{`${start + 1}–${end} of ${matches.length}`}</span>
+                  data-compact={`${narrow.start + 1}–${narrowEnd} of ${matches.length}`}
+                >
+                  <span className="range-text">{`${start + 1}–${end} of ${matches.length}`}</span>
+                </span>
                 <button
                   id="prev"
                   aria-label="Go to previous page"

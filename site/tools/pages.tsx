@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { Fragment } from "react";
 import { Directory } from "../src/Directory";
+import { Explorer } from "../src/Explorer";
 import { Icon, Mark } from "../src/Icon";
+import { Installer } from "../src/Installer";
+import { ScrollArea } from "../src/ScrollArea";
 import { guide, license, profile, repo, skillPath, skillSource } from "../src/links";
 import { methods } from "../src/methods";
 import type { RecordSource } from "./catalog";
@@ -100,12 +103,15 @@ function Commands({ records }: { records: RecordSource[] }) {
 }
 
 export function home(site: Site, records: RecordSource[]) {
+  const skills = records.map(({ skill }) => skill);
   return {
     head: renderToStaticMarkup(metadata(site, records)),
     body: renderToStaticMarkup(
-      <Directory total={records.length} installer={<Installation />}>
-        <Commands records={records} />
-      </Directory>,
+      <ScrollArea>
+        <Directory total={records.length} installer={<Installer />}>
+          <Explorer skills={skills} />
+        </Directory>
+      </ScrollArea>,
     ),
   };
 }
@@ -115,6 +121,7 @@ export function reference(
   records: RecordSource[],
   record: RecordSource,
   styles: string[],
+  fonts: string[] = [],
 ) {
   const { skill, description, manual, references } = record;
   const { name, category, summary, example, outcome } = skill;
@@ -129,6 +136,16 @@ export function reference(
           <link rel="icon" href="/mark.svg" />
           {styles.map((href) => (
             <link key={href} rel="stylesheet" href={href} />
+          ))}
+          {fonts.map((href) => (
+            <link
+              key={href}
+              rel="preload"
+              href={href}
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
           ))}
           {metadata(site, records, record)}
         </head>

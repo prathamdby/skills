@@ -100,7 +100,7 @@ parsed_jsons = {}
 site_files = set("""
 .gitignore .oxfmtrc.json DESIGN.md README.md bun.lock bunfig.toml index.html
 package.json playwright.config.ts site.config.ts tsconfig.json vercel.json vite.config.ts
-e2e/catalog.spec.ts e2e/discovery.spec.ts e2e/scroll-area.spec.ts
+e2e/catalog.spec.ts e2e/discovery.spec.ts e2e/scroll-area.spec.ts e2e/stability.spec.ts
 public/dm-sans-license.txt public/hugeicons-license.txt public/ibm-plex-mono-license.txt
 public/mark.svg public/og-image.png
 src/Diagram.tsx src/Directory.tsx src/Explorer.tsx src/Icon.tsx src/Installer.tsx

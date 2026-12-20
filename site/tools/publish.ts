@@ -77,12 +77,18 @@ export function publish(): Plugin {
             ? [...(entry.viteMetadata?.importedCss ?? [])].map((path) => `/${path}`)
             : [];
         if (!styles.length) throw new Error("Missing site CSS for skill pages");
+        const fonts = Object.values(bundle)
+          .map((file) =>
+            file.type === "asset" && file.fileName.endsWith(".woff2") ? `/${file.fileName}` : null,
+          )
+          .filter((value): value is string => value !== null)
+          .sort();
         const assets = documents(snapshot, site);
         const { reference } = await pages;
         for (const record of snapshot) {
           assets.set(
             `${skillPath(record.skill.name)}index.html`,
-            reference(site, snapshot, record, styles),
+            reference(site, snapshot, record, styles, fonts),
           );
         }
         for (const [path, source] of assets) {

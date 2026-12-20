@@ -181,3 +181,100 @@
       filter 160ms ease-out;
   }
 }
+
+.live-install .commands code:not([data-active="true"]) {
+  visibility: hidden;
+}
+.installer-fallback {
+  display: none;
+}
+.live-install .fallback-methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--atlas-space-sm);
+  margin: 0 0 5px 2px;
+}
+.live-install .installer-fallback label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--atlas-space-xs);
+  min-height: var(--atlas-space-target);
+  padding-inline: 6px;
+  font-size: var(--atlas-text-label);
+  font-weight: var(--atlas-weight-medium);
+  color: var(--atlas-muted);
+  white-space: nowrap;
+}
+.live-install .installer-fallback label:has(input:checked) {
+  color: var(--atlas-ink);
+  font-weight: var(--atlas-weight-strong);
+  background: var(--atlas-active);
+  border-radius: var(--atlas-r-tab);
+}
+.live-install .installer-fallback input {
+  accent-color: var(--atlas-accent);
+}
+.live-install .fallback-hint {
+  display: none;
+  font-size: var(--atlas-text-label);
+  line-height: 1.45;
+  color: var(--atlas-muted);
+  margin-top: 10px;
+}
+@media (scripting: none) {
+  .live-install .installer-fallback {
+    display: block;
+  }
+  .live-install .installer .tabs,
+  .live-install .installer .copy,
+  .live-install #how {
+    display: none;
+  }
+  .live-install .fallback-hint[data-method="0"] {
+    display: block;
+  }
+  .live-install:has(input:checked) .commands code {
+    visibility: hidden !important;
+  }
+  .live-install:has(input[value="0"]:checked) .commands code[data-method="0"],
+  .live-install:has(input[value="1"]:checked) .commands code[data-method="1"],
+  .live-install:has(input[value="2"]:checked) .commands code[data-method="2"] {
+    visibility: visible !important;
+  }
+  .live-install:has(input:checked) .fallback-hint {
+    display: none;
+  }
+  .live-install:has(input[value="0"]:checked) .fallback-hint[data-method="0"],
+  .live-install:has(input[value="1"]:checked) .fallback-hint[data-method="1"],
+  .live-install:has(input[value="2"]:checked) .fallback-hint[data-method="2"] {
+    display: block;
+  }
+}
+html[data-load-failed] .live-install .installer-fallback {
+  display: block;
+}
+html[data-load-failed] .live-install .installer .tabs,
+html[data-load-failed] .live-install .installer .copy,
+html[data-load-failed] .live-install #how {
+  display: none;
+}
+html[data-load-failed] .live-install .fallback-hint[data-method="0"] {
+  display: block;
+}
+html[data-load-failed] .live-install:has(input:checked) .commands code {
+  visibility: hidden !important;
+}
+html[data-load-failed] .live-install:has(input[value="0"]:checked) .commands code[data-method="0"],
+html[data-load-failed] .live-install:has(input[value="1"]:checked) .commands code[data-method="1"],
+html[data-load-failed] .live-install:has(input[value="2"]:checked) .commands code[data-method="2"] {
+  visibility: visible !important;
+}
+html[data-load-failed] .live-install:has(input:checked) .fallback-hint {
+  display: none;
+}
+html[data-load-failed] .live-install:has(input[value="0"]:checked) .fallback-hint[data-method="0"],
+html[data-load-failed] .live-install:has(input[value="1"]:checked) .fallback-hint[data-method="1"],
+html[data-load-failed] .live-install:has(input[value="2"]:checked) .fallback-hint[data-method="2"] {
+  display: block;
+}
