@@ -25,13 +25,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Install Bun 1.4.5 Canary
+      - name: Install Bun 1.5.0
         run: |
-          npm install --prefix "$RUNNER_TEMP/runtime" bun@1.4.4-canary.20261118.1
+          npm install --prefix "$RUNNER_TEMP/runtime" bun@1.5.0
           echo "$RUNNER_TEMP/runtime/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Verify site
         run: |
-          [[ "$(bun --revision)" == 1.4.5-canary.1+* ]]
+          [[ "$(bun --revision)" == 1.5.0+* ]]
           bun ci
           bun lint
           bun fmt --check

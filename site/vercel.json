@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm install --global --prefix /tmp/skills-bun --allow-scripts=bun bun@1.4.4-canary.20261118.1 && /tmp/skills-bun/bin/bun ci",
+  "installCommand": "npm install --global --prefix /tmp/skills-bun --allow-scripts=bun bun@1.5.0 && /tmp/skills-bun/bin/bun ci",
   "buildCommand": "/tmp/skills-bun/bin/bun run build",
   "outputDirectory": "dist",
   "headers": [
