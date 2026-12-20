@@ -67,6 +67,7 @@ async function sample(browser: Browser, url: string, scripts: Set<string>) {
     await page.addInitScript(instrument, query);
     const trace = (request: Request) => {
       const resource = new URL(request.url());
+      if (resource.pathname === "/_vercel/insights/script.js") return;
       // Module preloads can appear as link requests instead of script requests.
       if (request.resourceType() === "script" || /\.m?js$/.test(resource.pathname)) {
         scripts.add(resource.href);

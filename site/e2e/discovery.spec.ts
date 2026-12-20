@@ -100,6 +100,15 @@ test("all standalone references resolve without scripts and link to the exact sk
   expect((await request.get("/skills/not-a-command/")).status()).toBe(404);
 });
 
+test("prerendered pages include the Vercel insights snippet once", async ({ request }) => {
+  const snippet =
+    'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};function loadInsights(){var script=document.createElement("script");script.src="/_vercel/insights/script.js";script.defer=!0;document.head.appendChild(script)}if(document.readyState==="complete")loadInsights();else addEventListener("load",loadInsights,{once:!0});';
+  for (const path of ["/", ...records.map(({ skill }) => skillPath(skill.name))]) {
+    const html = await (await request.get(path)).text();
+    expect(html.split(snippet)).toHaveLength(2);
+  }
+});
+
 test("agents receive Markdown on explicit request and original source bytes from the skill index", async ({
   request,
 }) => {
