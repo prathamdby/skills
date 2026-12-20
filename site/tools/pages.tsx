@@ -11,6 +11,9 @@ import type { RecordSource } from "./catalog";
 import { rawPath, resources, type Site } from "./discovery";
 import { author, routeMeta } from "./seo";
 
+const insights =
+  'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};function loadInsights(){var script=document.createElement("script");script.src="/_vercel/insights/script.js";script.defer=!0;document.head.appendChild(script)}if(document.readyState==="complete")loadInsights();else addEventListener("load",loadInsights,{once:!0});';
+
 function metadata(site: Site, records: RecordSource[], record?: RecordSource) {
   const meta = routeMeta(site, records, record);
   return (
@@ -47,6 +50,7 @@ function metadata(site: Site, records: RecordSource[], record?: RecordSource) {
       <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
       <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: meta.jsonLd }} />
+      <script dangerouslySetInnerHTML={{ __html: insights }} />
     </>
   );
 }

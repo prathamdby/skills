@@ -27,8 +27,9 @@
         window.addEventListener(
           "error",
           function (event) {
-            if (event.target && event.target.tagName === "SCRIPT") fail();
-            else if (event.target === window && !root.hasAttribute("data-app-ready")) fail();
+            if (event.target && event.target.tagName === "SCRIPT") {
+              if (!event.target.src.includes("/_vercel/insights/")) fail();
+            } else if (event.target === window && !root.hasAttribute("data-app-ready")) fail();
           },
           true,
         );
