@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import "./styles/scroll-area.css";
 
 // Keep the document as the scrolling element. The indicator is a fixed sibling,
 // so it never contributes to the scroll range or changes anchor navigation.
@@ -109,14 +108,18 @@ function attachScrollbar(track: HTMLDivElement, handle: HTMLDivElement) {
     reveal();
   }
 
-  function measure() {
+  function measure(immediate = false) {
     const probe = document.createElement("div");
     probe.className = "scroll-probe";
     document.body.append(probe);
     const overlay = !mouse.matches || probe.offsetWidth === probe.clientWidth;
     probe.remove();
     track.toggleAttribute("data-overlay", overlay);
-    schedule();
+    if (!immediate) return schedule();
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previous = 0;
+    draw(performance.now());
   }
 
   track.addEventListener(
@@ -165,9 +168,9 @@ function attachScrollbar(track: HTMLDivElement, handle: HTMLDivElement) {
     },
     { signal, passive: true },
   );
-  window.addEventListener("resize", measure, { signal });
-  window.addEventListener("focus", measure, { signal });
-  mouse.addEventListener("change", measure, { signal });
+  window.addEventListener("resize", () => measure(), { signal });
+  window.addEventListener("focus", () => measure(), { signal });
+  mouse.addEventListener("change", () => measure(), { signal });
   reduced.addEventListener("change", schedule, { signal });
   // CSS switches both bars together in forced colors. The track collapses to
   // zero height there, so the same observer also handles restoring it.
@@ -188,6 +191,7 @@ function attachScrollbar(track: HTMLDivElement, handle: HTMLDivElement) {
   observer.observe(document.body);
   observer.observe(track);
   root.toggleAttribute("data-scroll-area", true);
+  measure(true);
   return () => {
     listeners.abort();
     observer.disconnect();

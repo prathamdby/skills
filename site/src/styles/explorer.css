@@ -458,3 +458,29 @@ kbd {
     font-size: 11px;
   }
 }
+
+@media (max-width: 760px) {
+  #explore .items > .entry:nth-child(n + 6) {
+    display: none;
+  }
+  .range .range-text {
+    display: none;
+  }
+  .range[data-compact]::after {
+    content: attr(data-compact);
+  }
+}
+@media (min-width: 761px) {
+  .pager[data-compact-only] {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  #explore > .pixelmap,
+  #explore > .window {
+    display: none;
+  }
+  #explore > noscript {
+    display: block;
+  }
+}

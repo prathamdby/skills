@@ -7,10 +7,57 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#101011" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/mark.svg" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        if (
+          document.compatMode !== "CSS1Compat" ||
+          !CSS.supports("color", "color-mix(in srgb, currentColor, transparent)")
+        )
+          return;
+        root.toggleAttribute("data-scroll-area", true);
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (!event.target || event.target.tagName !== "SCRIPT") return;
+            root.removeAttribute("data-scroll-area");
+            var track = document.querySelector(".scroll-track");
+            var handle = track && track.querySelector(".scroll-thumb");
+            if (!track || !handle) return;
+            track.removeAttribute("data-boot");
+            track.removeAttribute("data-overflow");
+            track.removeAttribute("data-overlay");
+            handle.style.height = "";
+            handle.style.transform = "";
+          },
+          true,
+        );
+      })();
+    </script>
+    <style>
+      html {
+        background: #101011;
+      }
+    </style>
     <link
       rel="preload"
       href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -20,6 +67,40 @@
   </head>
   <body id="top">
     <div id="root"><!-- directory --></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var track = document.querySelector(".scroll-track");
+        var handle = track && track.querySelector(".scroll-thumb");
+        if (!track || !handle) return;
+        if (
+          document.compatMode !== "CSS1Compat" ||
+          !CSS.supports("color", "color-mix(in srgb, currentColor, transparent)") ||
+          document.scrollingElement !== root
+        )
+          return;
+        var probe = document.createElement("div");
+        probe.className = "scroll-probe";
+        document.body.appendChild(probe);
+        var overlay =
+          !matchMedia("(hover: hover) and (pointer: fine)").matches ||
+          probe.offsetWidth === probe.clientWidth;
+        probe.remove();
+        track.toggleAttribute("data-overlay", overlay);
+        var view = root.clientHeight;
+        var height = root.scrollHeight;
+        var range = height - view;
+        var span = track.clientHeight || innerHeight - 6;
+        if (range > 0 && span) {
+          var length = Math.min(span, Math.max(32, span * Math.min(0.4, view / height)));
+          var travel = span - length;
+          var position = travel * Math.min(1, Math.max(0, root.scrollTop / range));
+          handle.style.height = length + "px";
+          handle.style.transform = "translateY(" + position + "px)";
+          track.toggleAttribute("data-boot", true);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

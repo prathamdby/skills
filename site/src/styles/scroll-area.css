@@ -34,6 +34,12 @@
   .scroll-track:not([data-overflow]) {
     visibility: hidden;
   }
+  .scroll-track[data-boot] {
+    visibility: visible;
+  }
+  .scroll-track[data-boot]:not([data-overlay]) {
+    opacity: 1;
+  }
   .scroll-track[data-overflow]:is(:not([data-overlay]), [data-scrolling], [data-dragging]) {
     opacity: 1;
     pointer-events: auto;

@@ -48,7 +48,23 @@ export function CopyAction({ install = false }: { install?: boolean }) {
 export function Installer() {
   const [active, setActive] = useState(methods[0]);
   return (
-    <div id="install" className="install-box" role="group" aria-label="Install skills">
+    <div id="install" className="install-box live-install" role="group" aria-label="Install skills">
+      {typeof document === "undefined" && (
+        <noscript>
+          <div
+            className="static-install noscript-install"
+            role="radiogroup"
+            aria-label="Installation method"
+          >
+            {methods.map(({ name }, index) => (
+              <label key={name}>
+                <input type="radio" name="method" value={index} defaultChecked={index === 0} />
+                {name}
+              </label>
+            ))}
+          </div>
+        </noscript>
+      )}
       <div className="installer">
         <div className="tabs" role="group" aria-label="Installation method">
           {methods.map((method) => (
@@ -64,8 +80,8 @@ export function Installer() {
         </div>
         <div className="snippet">
           <div className="commands" role="status" aria-atomic="true">
-            {methods.map((method) => (
-              <code key={method.name} aria-hidden={method !== active}>
+            {methods.map((method, index) => (
+              <code key={method.name} data-method={index} aria-hidden={method !== active}>
                 {method.command}
               </code>
             ))}
